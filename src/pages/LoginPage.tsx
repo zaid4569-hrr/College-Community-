@@ -17,6 +17,11 @@ import {
   signInSchema,
   signUpSchema,
 } from '../lib/security';
+import {
+  authService,
+  EmailNotVerifiedError,
+  VerificationSentResult,
+} from '../services/auth';
 
 const BRANCHES = [
   'Computer Science & Engineering',
@@ -30,13 +35,15 @@ const BRANCHES = [
 const YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
 
 export function LoginPage() {
-  const { user, signIn, signUp, demoLogin } = useApp();
+  const { user, signIn, signInWithGoogle, signUp, demoLogin } = useApp();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   const initialMode = searchParams.get('mode') === 'signup' ? 'signup' : 'signin';
   const [mode, setMode] = useState<'signin' | 'signup'>(initialMode);
   const [error, setError] = useState('');
+  const [infoNotice, setInfoNotice] = useState('');
+  const [needsVerify, setNeedsVerify] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   // Fields
@@ -67,9 +74,11 @@ export function LoginPage() {
             ? 'bg-lime-500'
             : 'bg-emerald-600';
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setInfoNotice('');
+    setNeedsVerify(false);
 
     try {
       if (mode === 'signin') {
@@ -78,7 +87,7 @@ export function LoginPage() {
           setError(parsed.error.issues[0]?.message || 'Invalid credentials');
           return;
         }
-        signIn(parsed.data.email, parsed.data.password);
+        await signIn(parsed.data.email, parsed.data.password);
         navigate('/dashboard');
       } else {
         const parsed = signUpSchema.safeParse({
@@ -94,9 +103,10 @@ export function LoginPage() {
           setError(parsed.error.issues[0]?.message || 'Please check your inputs');
           return;
         }
-        signUp({
+        await signUp({
           fullName: parsed.data.fullName,
           email: parsed.data.email,
+          password: parsed.data.password,
           branch: parsed.data.branch,
           year: parsed.data.year,
           enrollmentNo: parsed.data.enrollmentNo,
@@ -105,6 +115,16 @@ export function LoginPage() {
         navigate('/dashboard');
       }
     } catch (err) {
+      if (err instanceof VerificationSentResult) {
+        setInfoNotice(err.message);
+        setMode('signin');
+        return;
+      }
+      if (err instanceof EmailNotVerifiedError) {
+        setNeedsVerify(true);
+        setError(err.message);
+        return;
+      }
       setError(err instanceof Error ? err.message : 'Authentication failed');
     }
   };
@@ -193,13 +213,92 @@ export function LoginPage() {
             </button>
           </div>
 
+          {/* Google OAuth Button */}
+          <button
+            type="button"
+            onClick={async () => {
+              setError('');
+              try {
+                await signInWithGoogle();
+                navigate('/dashboard');
+              } catch (err) {
+                setError(
+                  err instanceof Error ? err.message : 'Google Sign-In failed'
+                );
+              }
+            }}
+            className="mt-4 inline-flex w-full items-center justify-center gap-2.5 rounded-full border border-slate-300 bg-white py-2.5 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:bg-slate-50"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+              />
+            </svg>
+            Continue with Google
+          </button>
+
+          <div className="my-4 flex items-center gap-3">
+            <div className="h-px flex-1 bg-slate-200" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              or with email
+            </span>
+            <div className="h-px flex-1 bg-slate-200" />
+          </div>
+
+          {infoNotice && (
+            <div
+              role="status"
+              className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50/90 p-3 text-xs font-medium text-emerald-800"
+            >
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{infoNotice}</span>
+            </div>
+          )}
+
           {error && (
             <div
               role="alert"
-              className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50/90 p-3 text-xs font-medium text-red-700"
+              className="mt-4 space-y-2 rounded-xl border border-red-200 bg-red-50/90 p-3 text-xs font-medium text-red-700"
             >
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{error}</span>
+              <div className="flex items-start gap-2">
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+              {needsVerify && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await authService.resendVerificationEmail(email, password);
+                      setError('');
+                      setNeedsVerify(false);
+                      setInfoNotice(
+                        `Verification link resent to ${email}. Check your inbox & spam folder.`
+                      );
+                    } catch (e) {
+                      setError(
+                        e instanceof Error ? e.message : 'Could not resend email'
+                      );
+                    }
+                  }}
+                  className="rounded-full bg-[#0F172A] px-3 py-1 text-[11px] font-bold text-[#A3E635]"
+                >
+                  Resend Verification Email
+                </button>
+              )}
             </div>
           )}
 

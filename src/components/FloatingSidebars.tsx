@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   Award,
   Bot,
@@ -12,16 +13,16 @@ import {
   Linkedin,
   Mail,
   Users,
-  X,
   Youtube,
 } from 'lucide-react';
+import { TitanAIChatbot } from './TitanAIChatbot';
 
 const LEFT_NAV = [
   { path: '/', label: 'Home', icon: Home },
-  { path: '/about', label: 'About Us', icon: Info },
+  { path: '/about', label: 'About', icon: Info },
   { path: '/sponsors', label: 'Sponsors', icon: Award },
   { path: '/gallery', label: 'Gallery', icon: Image },
-  { path: '/team', label: 'Team & Community', icon: Users },
+  { path: '/team', label: 'Team', icon: Users },
   { path: '/contact', label: 'Contact', icon: Mail },
 ];
 
@@ -37,15 +38,18 @@ export function FloatingSidebars() {
   const { pathname } = useLocation();
   const [aiOpen, setAiOpen] = useState(false);
 
-  // Hide floating sidebars on full-window /login or /admin
-  if (pathname === '/login' || pathname === '/admin') {
+  // Hide docks on full-window /login or vault admin
+  if (pathname === '/login' || pathname === '/titan-vault-ctrl') {
     return null;
   }
 
   return (
     <>
-      {/* Left Floating Navigation Dock (Desktop) */}
-      <aside
+      {/* Desktop Left Floating Navigation Dock */}
+      <motion.aside
+        initial={{ opacity: 0, x: -12 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.35 }}
         aria-label="Quick page navigation dock"
         className="no-print fixed left-4 top-1/2 z-30 hidden -translate-y-1/2 lg:flex flex-col items-center gap-2 rounded-full border border-slate-200/90 bg-white/85 p-2 shadow-sm backdrop-blur-md"
       >
@@ -71,18 +75,21 @@ export function FloatingSidebars() {
             </Link>
           );
         })}
-      </aside>
+      </motion.aside>
 
-      {/* Right Floating AI & Social Dock (Desktop) */}
-      <aside
+      {/* Desktop Right Floating AI & Social Dock */}
+      <motion.aside
+        initial={{ opacity: 0, x: 12 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.35 }}
         aria-label="AI assistant and social links"
         className="no-print fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 lg:flex flex-col items-center gap-2 rounded-full border border-slate-200/90 bg-white/85 p-2 shadow-sm backdrop-blur-md"
       >
         <button
           type="button"
           onClick={() => setAiOpen((v) => !v)}
-          title="Titan AI Guide"
-          aria-label="Toggle Titan AI Guide"
+          title="Titan AI Assistant"
+          aria-label="Toggle Titan AI Assistant"
           className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#7C3AED] to-[#0F172A] text-[#A3E635] shadow-sm transition hover:scale-105"
         >
           <Bot className="h-5 w-5" />
@@ -106,50 +113,62 @@ export function FloatingSidebars() {
             </a>
           );
         })}
+      </motion.aside>
 
-        {aiOpen && (
-          <div className="absolute right-14 top-0 w-64 rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-700 shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <span className="font-extrabold text-[#0F172A]">Titan AI Guide</span>
-              <button
-                type="button"
-                onClick={() => setAiOpen(false)}
-                aria-label="Close AI guide"
-                className="text-slate-400 hover:text-[#0F172A]"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            <p className="mt-2 leading-relaxed text-slate-600">
-              Explore upcoming SRPCE hackathons, grab swags &amp; stickers with Titan Pro+,
-              or connect with our faculty &amp; core leads.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              <Link
-                to="/events"
-                onClick={() => setAiOpen(false)}
-                className="rounded-full bg-[#0F172A] px-2.5 py-1 text-[11px] font-bold text-[#A3E635]"
-              >
-                Events
-              </Link>
-              <Link
-                to="/membership"
-                onClick={() => setAiOpen(false)}
-                className="rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-[#0F172A]"
-              >
-                Titan Pro+
-              </Link>
-              <Link
-                to="/contact"
-                onClick={() => setAiOpen(false)}
-                className="rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-[#0F172A]"
-              >
-                Contact
-              </Link>
-            </div>
-          </div>
-        )}
-      </aside>
+      {/* Mobile Bottom Floating Glassmorphic Dock (matching reference) */}
+      <nav
+        aria-label="Mobile bottom navigation"
+        className="no-print fixed bottom-3 left-1/2 z-40 flex w-[calc(100vw-1.25rem)] max-w-md -translate-x-1/2 items-center justify-between rounded-2xl border border-slate-200/90 bg-[#0F172A]/95 px-2 py-1.5 text-slate-300 shadow-xl backdrop-blur-xl lg:hidden"
+      >
+        {LEFT_NAV.slice(0, 3).map((item) => {
+          const Icon = item.icon;
+          const active = pathname === item.path;
+          return (
+            <Link
+              key={item.path}
+              to={item.path}
+              className={`flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition ${
+                active ? 'text-[#A3E635]' : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+
+        {/* Center Protruding AI Chat Orb */}
+        <div className="relative -mt-6 flex flex-col items-center px-1.5">
+          <button
+            type="button"
+            onClick={() => setAiOpen((v) => !v)}
+            aria-label="Open Titan AI Chat"
+            className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#A3E635]/70 bg-gradient-to-br from-[#7C3AED] via-[#0F172A] to-[#0F172A] text-[#A3E635] shadow-[0_0_20px_rgba(124,58,237,0.6)] transition active:scale-95"
+          >
+            <Bot className="h-5 w-5" />
+          </button>
+          <span className="mt-0.5 text-[10px] font-bold text-[#A3E635]">Chat</span>
+        </div>
+
+        {LEFT_NAV.slice(3).map((item) => {
+          const Icon = item.icon;
+          const active = pathname === item.path;
+          return (
+            <Link
+              key={item.path}
+              to={item.path}
+              className={`flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition ${
+                active ? 'text-[#A3E635]' : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      <TitanAIChatbot open={aiOpen} onClose={() => setAiOpen(false)} />
     </>
   );
 }

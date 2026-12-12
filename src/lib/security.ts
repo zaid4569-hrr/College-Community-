@@ -190,9 +190,7 @@ export const eventRegistrationSchema = z.object({
     .trim()
     .regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit mobile number'),
   agreeRules: z.literal(true, {
-    errorMap: () => ({
-      message: 'You must agree to the event rules and SRPCE code of conduct',
-    }),
+    error: 'You must agree to the event rules and SRPCE code of conduct',
   }),
 });
 
@@ -252,7 +250,7 @@ export const communityMemberSchema = z.object({
 });
 
 export const broadcastSchema = z.object({
-  audience: z.enum(['all', 'pro', 'event']),
+  audience: z.enum(['all', 'pro', 'event', 'selected']),
   eventId: z.string().optional(),
   subject: z.string().trim().min(4, 'Subject is required').max(120),
   body: z.string().trim().min(15, 'Message body must be at least 15 characters').max(3000),

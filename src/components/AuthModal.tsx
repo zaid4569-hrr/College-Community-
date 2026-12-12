@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Lock, ShieldAlert, Sparkles, UserCheck, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { signInSchema, signUpSchema } from '../lib/security';
+import { EmailNotVerifiedError, VerificationSentResult } from '../services/auth';
 
 const BRANCHES = [
   'Computer Science & Engineering',
@@ -15,8 +16,15 @@ const BRANCHES = [
 const YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
 
 export function AuthModal() {
-  const { authModalOpen, authModalMode, closeAuthModal, signIn, signUp, demoLogin } =
-    useApp();
+  const {
+    authModalOpen,
+    authModalMode,
+    closeAuthModal,
+    signIn,
+    signInWithGoogle,
+    signUp,
+    demoLogin,
+  } = useApp();
 
   const [mode, setMode] = useState<'signin' | 'signup'>(authModalMode);
   const [error, setError] = useState<string>('');
@@ -44,7 +52,7 @@ export function AuthModal() {
 
   if (!authModalOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
@@ -55,7 +63,7 @@ export function AuthModal() {
           setError(parsed.error.issues[0]?.message || 'Invalid credentials');
           return;
         }
-        signIn(parsed.data.email, parsed.data.password);
+        await signIn(parsed.data.email, parsed.data.password);
       } else {
         const parsed = signUpSchema.safeParse({
           fullName,
@@ -70,9 +78,10 @@ export function AuthModal() {
           setError(parsed.error.issues[0]?.message || 'Please check your inputs');
           return;
         }
-        signUp({
+        await signUp({
           fullName: parsed.data.fullName,
           email: parsed.data.email,
+          password: parsed.data.password,
           branch: parsed.data.branch,
           year: parsed.data.year,
           enrollmentNo: parsed.data.enrollmentNo,
@@ -80,6 +89,11 @@ export function AuthModal() {
         });
       }
     } catch (err) {
+      if (err instanceof VerificationSentResult || err instanceof EmailNotVerifiedError) {
+        setError(err.message);
+        setMode('signin');
+        return;
+      }
       setError(err instanceof Error ? err.message : 'Authentication failed');
     }
   };
@@ -149,8 +163,24 @@ export function AuthModal() {
           </button>
         </div>
 
-        {/* Student Demo Quick Login (Admin access is restricted) */}
-        <div className="mb-5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+        {/* Google & Student Quick Preview */}
+        <div className="mb-5 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <button
+            type="button"
+            onClick={async () => {
+              setError('');
+              try {
+                await signInWithGoogle();
+              } catch (err) {
+                setError(
+                  err instanceof Error ? err.message : 'Google Sign-In failed'
+                );
+              }
+            }}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-[#0F172A] hover:bg-slate-100"
+          >
+            Continue with Google
+          </button>
           <button
             type="button"
             onClick={() => demoLogin('member')}

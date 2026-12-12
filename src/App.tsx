@@ -42,7 +42,7 @@ export function App() {
         <div className="flex min-h-screen flex-col bg-[#FAFAFA] text-[#0F172A]">
           <Navbar />
           <FloatingSidebars />
-          <main className="flex-1">
+          <main className="flex-1 pb-24 lg:pb-0">
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/about" element={<AboutPage />} />
@@ -63,13 +63,14 @@ export function App() {
                 }
               />
               <Route
-                path="/admin"
+                path="/titan-vault-ctrl"
                 element={
                   <AdminRoute>
                     <AdminPage />
                   </AdminRoute>
                 }
               />
+              <Route path="/admin" element={<Navigate to="/" replace />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>

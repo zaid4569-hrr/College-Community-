@@ -1,4 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
+import { firebaseAuth } from '../lib/firebase';
 import { getCsrfToken } from '../lib/security';
 import { authService } from '../services/auth';
 import { dbService } from '../services/db';
@@ -29,15 +31,17 @@ interface AppContextValue {
   openAuthModal: (mode?: 'signin' | 'signup') => void;
   closeAuthModal: () => void;
   refreshAll: () => void;
-  signIn: (email: string, password: string) => void;
+  signIn: (email: string, password: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   signUp: (payload: {
     fullName: string;
     email: string;
+    password: string;
     branch: string;
     year: string;
     enrollmentNo: string;
     phone: string;
-  }) => void;
+  }) => Promise<void>;
   demoLogin: (role: 'member' | 'admin') => void;
   signOut: () => void;
   upgradeToPro: () => void;
@@ -82,6 +86,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     refreshAll();
+    void dbService.syncFromSupabase().then(() => refreshAll());
+
+    if (!firebaseAuth) return;
+    const unsub = onAuthStateChanged(firebaseAuth, (fbUser) => {
+      if (fbUser) {
+        void dbService.syncFromSupabase().then(() => refreshAll());
+      }
+    });
+    return () => unsub();
   }, [refreshAll]);
 
   const openAuthModal = useCallback((mode: 'signin' | 'signup' = 'signin') => {
@@ -94,25 +107,35 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signIn = useCallback(
-    (email: string, password: string) => {
-      const loggedIn = authService.signIn(email, password, csrfToken);
+    async (email: string, password: string) => {
+      const loggedIn = await authService.signIn(email, password, csrfToken);
       setUser(loggedIn);
+      await dbService.syncFromSupabase();
       refreshAll();
       setAuthModalOpen(false);
     },
     [csrfToken, refreshAll]
   );
 
+  const signInWithGoogle = useCallback(async () => {
+    const loggedIn = await authService.signInWithGoogle(csrfToken);
+    setUser(loggedIn);
+    await dbService.syncFromSupabase();
+    refreshAll();
+    setAuthModalOpen(false);
+  }, [csrfToken, refreshAll]);
+
   const signUp = useCallback(
-    (payload: {
+    async (payload: {
       fullName: string;
       email: string;
+      password: string;
       branch: string;
       year: string;
       enrollmentNo: string;
       phone: string;
     }) => {
-      const created = authService.signUp(payload, csrfToken);
+      const created = await authService.signUp(payload, csrfToken);
       setUser(created);
       refreshAll();
       setAuthModalOpen(false);
@@ -164,6 +187,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         closeAuthModal,
         refreshAll,
         signIn,
+        signInWithGoogle,
         signUp,
         demoLogin,
         signOut,

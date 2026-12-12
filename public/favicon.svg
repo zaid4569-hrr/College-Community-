@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0F172A"/>
+  <!-- Top horizontal bar + stem of geometric T -->
+  <path d="M12 16H52L47 24H36V48H28V24H17L12 16Z" fill="#FFFFFF"/>
+  <!-- Left & Right purple angled base wings -->
+  <path d="M14 38H25V48H10L14 38Z" fill="#7C3AED"/>
+  <path d="M39 38H50L54 48H39V38Z" fill="#7C3AED"/>
+</svg>

@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Mail, MapPin, ShieldCheck } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 
 export function Footer() {
   const { pathname } = useLocation();
@@ -10,14 +11,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
           <div>
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F172A] text-[#A3E635] font-extrabold text-xs">
-                IT
-              </div>
-              <span className="text-base font-extrabold tracking-tight text-[#0F172A]">
-                INNOVATIVE TITANS
-              </span>
-            </div>
+            <BrandLogo variant="light" />
             <p className="mt-3 max-w-sm text-sm text-slate-600">
               Official student tech &amp; innovation community of Smt. Radhikatai Pandav
               College of Engineering (srpce.ac.in), Nagpur.

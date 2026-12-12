@@ -1,29 +1,83 @@
 import {
+  createUserWithEmailAndPassword,
+  GoogleAuthProvider,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut as firebaseSignOut,
+  updateProfile,
+} from 'firebase/auth';
+import { firebaseAuth } from '../lib/firebase';
+import {
   checkRateLimit,
   clearRateLimit,
   recordRateLimitAttempt,
   sanitizeText,
   verifyCsrfToken,
 } from '../lib/security';
+import { supabase } from '../lib/supabase';
 import type { User } from '../types';
 import { dbService } from './db';
 
 const SESSION_KEY = 'it_srpce_active_user_id_v1';
+const SUPER_ADMIN_EMAIL = 'kingzaid4569@gmail.com';
+
+export class EmailNotVerifiedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'EmailNotVerifiedError';
+  }
+}
+
+export class VerificationSentResult extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'VerificationSentResult';
+  }
+}
+
+/**
+ * Fetch authoritative role & tier from Supabase `public.users` when configured.
+ * Ensures admin privileges are controlled in the database rather than client-side.
+ */
+async function syncRoleFromSupabase(email: string): Promise<{
+  role?: 'member' | 'admin';
+  membershipTier?: 'free' | 'pro';
+} | null> {
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase
+      .from('users')
+      .select('role, membership_tier')
+      .eq('email', email.toLowerCase())
+      .maybeSingle();
+    if (error || !data) return null;
+    return {
+      role: data.role === 'admin' ? 'admin' : 'member',
+      membershipTier: data.membership_tier === 'pro' ? 'pro' : 'free',
+    };
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Modular Authentication Service Layer
- * // TODO: Connect Firebase Auth here (signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged).
- * // TODO: Connect Supabase here (supabase.from('users').upsert(...) for user profile & role handling).
+ * Uses Firebase Authentication (`Email/Password` with Email Verification + `Google Sign-In`)
+ * and syncs user profiles to Supabase (`public.users`) + localStorage.
  */
 export const authService = {
   getCurrentUser(): User | null {
-    // TODO: Connect Firebase Auth `auth.currentUser` listener here
     const userId = localStorage.getItem(SESSION_KEY);
     if (!userId) return null;
     return dbService.getUserById(userId) ?? null;
   },
 
-  signIn(email: string, _password: string, csrfToken?: string): User {
+  async signIn(
+    email: string,
+    password: string,
+    csrfToken?: string
+  ): Promise<User> {
     if (!verifyCsrfToken(csrfToken)) {
       throw new Error('Invalid security token. Please refresh and try again.');
     }
@@ -42,9 +96,107 @@ export const authService = {
     }
 
     const normalizedEmail = sanitizeText(email).toLowerCase();
+
+    if (firebaseAuth) {
+      try {
+        const cred = await signInWithEmailAndPassword(
+          firebaseAuth,
+          normalizedEmail,
+          password
+        );
+        const fbUser = cred.user;
+
+        // Enforce verified email before granting session
+        if (!fbUser.emailVerified) {
+          dbService.addAuditLog({
+            action: 'UNVERIFIED_LOGIN_BLOCKED',
+            actor: normalizedEmail,
+            details: 'Blocked sign-in until email verification link is confirmed',
+            severity: 'warning',
+          });
+          throw new EmailNotVerifiedError(
+            'Your email is not verified yet. Check your inbox (and Spam folder) for the verification link.'
+          );
+        }
+
+        const remoteMeta = await syncRoleFromSupabase(normalizedEmail);
+        let profile = dbService
+          .getUsers()
+          .find(
+            (u) =>
+              u.id === fbUser.uid || u.email.toLowerCase() === normalizedEmail
+          );
+
+        const resolvedRole =
+          normalizedEmail === SUPER_ADMIN_EMAIL
+            ? 'admin'
+            : remoteMeta?.role ?? profile?.role ?? 'member';
+
+        if (!profile) {
+          const randomDigits = Math.floor(1000 + Math.random() * 9000);
+          profile = dbService.upsertUser(
+            {
+              id: fbUser.uid,
+              fullName: fbUser.displayName || normalizedEmail.split('@')[0],
+              email: normalizedEmail,
+              role: resolvedRole,
+              membershipTier: remoteMeta?.membershipTier ?? 'free',
+              titanId: `IT-SRPCE-2026-${randomDigits}`,
+              branch: 'Computer Science & Engineering',
+              year: '2nd Year',
+              enrollmentNo: 'SRPCE2026NEW',
+              phone: '9000000000',
+              avatarUrl:
+                fbUser.photoURL ||
+                `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(
+                  fbUser.displayName || normalizedEmail
+                )}&backgroundColor=a3e635,7c3aed&textColor=0f172a`,
+              createdAt: new Date().toISOString(),
+            },
+            csrfToken
+          );
+        } else if (resolvedRole !== profile.role) {
+          profile = dbService.upsertUser(
+            {
+              ...profile,
+              role: resolvedRole,
+              membershipTier: remoteMeta?.membershipTier ?? profile.membershipTier,
+            },
+            csrfToken
+          );
+        }
+
+        clearRateLimit('auth_login');
+        localStorage.setItem(SESSION_KEY, profile.id);
+        dbService.addAuditLog({
+          action: profile.role === 'admin' ? 'ADMIN_SIGN_IN' : 'MEMBER_SIGN_IN',
+          actor: profile.email,
+          details: `Firebase Auth verified sign-in (role=${profile.role})`,
+          severity: profile.role === 'admin' ? 'security' : 'info',
+        });
+        return profile;
+      } catch (err) {
+        if (err instanceof EmailNotVerifiedError) {
+          throw err;
+        }
+        recordRateLimitAttempt('auth_login');
+        dbService.addAuditLog({
+          action: 'LOGIN_FAILED',
+          actor: normalizedEmail,
+          details: 'Firebase Auth sign-in failed',
+          severity: 'warning',
+        });
+        const msg =
+          err instanceof Error
+            ? err.message.replace('Firebase: ', '')
+            : 'Invalid email or password.';
+        throw new Error(msg);
+      }
+    }
+
+    // Local fallback when Firebase env vars are not configured
     const users = dbService.getUsers();
     const found = users.find((u) => u.email.toLowerCase() === normalizedEmail);
-
     if (!found) {
       recordRateLimitAttempt('auth_login');
       dbService.addAuditLog({
@@ -69,17 +221,120 @@ export const authService = {
     return found;
   },
 
-  signUp(
+  async resendVerificationEmail(email: string, password: string): Promise<void> {
+    if (!firebaseAuth) {
+      throw new Error('Firebase Auth is not configured.');
+    }
+    const cred = await signInWithEmailAndPassword(
+      firebaseAuth,
+      sanitizeText(email).toLowerCase(),
+      password
+    );
+    if (cred.user.emailVerified) {
+      return;
+    }
+    await sendEmailVerification(cred.user);
+    await firebaseSignOut(firebaseAuth);
+    dbService.addAuditLog({
+      action: 'VERIFICATION_EMAIL_RESENT',
+      actor: sanitizeText(email).toLowerCase(),
+      details: 'Resent Firebase email verification link',
+      severity: 'info',
+    });
+  },
+
+  async signInWithGoogle(csrfToken?: string): Promise<User> {
+    if (!verifyCsrfToken(csrfToken)) {
+      throw new Error('Invalid security token. Please refresh and try again.');
+    }
+    if (!firebaseAuth) {
+      throw new Error('Firebase Auth is not configured for Google Sign-In.');
+    }
+
+    const rateCheck = checkRateLimit('auth_google', 6, 60_000, 20_000);
+    if (!rateCheck.allowed) {
+      throw new Error(
+        `Too many Google sign-in attempts. Wait ${rateCheck.retryAfterSeconds}s.`
+      );
+    }
+
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const cred = await signInWithPopup(firebaseAuth, provider);
+      const fbUser = cred.user;
+      const email = (fbUser.email || '').toLowerCase();
+      if (!email) {
+        throw new Error('Google account did not return an email address.');
+      }
+
+      const remoteMeta = await syncRoleFromSupabase(email);
+      const existing = dbService
+        .getUsers()
+        .find((u) => u.id === fbUser.uid || u.email.toLowerCase() === email);
+
+      const randomDigits = Math.floor(1000 + Math.random() * 9000);
+      const resolvedRole =
+        email === SUPER_ADMIN_EMAIL
+          ? 'admin'
+          : remoteMeta?.role ?? existing?.role ?? 'member';
+
+      const profile = dbService.upsertUser(
+        {
+          id: existing?.id || fbUser.uid,
+          fullName:
+            existing?.fullName || fbUser.displayName || email.split('@')[0],
+          email,
+          role: resolvedRole,
+          membershipTier:
+            remoteMeta?.membershipTier ?? existing?.membershipTier ?? 'free',
+          titanId: existing?.titanId || `IT-SRPCE-2026-${randomDigits}`,
+          branch: existing?.branch || 'Computer Science & Engineering',
+          year: existing?.year || '2nd Year',
+          enrollmentNo: existing?.enrollmentNo || 'SRPCE2026GOOGLE',
+          phone: existing?.phone || '9000000000',
+          avatarUrl:
+            fbUser.photoURL ||
+            existing?.avatarUrl ||
+            `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(
+              fbUser.displayName || email
+            )}&backgroundColor=a3e635,7c3aed&textColor=0f172a`,
+          createdAt: existing?.createdAt || new Date().toISOString(),
+        },
+        csrfToken
+      );
+
+      clearRateLimit('auth_google');
+      localStorage.setItem(SESSION_KEY, profile.id);
+      dbService.addAuditLog({
+        action: profile.role === 'admin' ? 'ADMIN_GOOGLE_SIGN_IN' : 'GOOGLE_SIGN_IN',
+        actor: profile.email,
+        details: `Google OAuth sign-in (role=${profile.role})`,
+        severity: profile.role === 'admin' ? 'security' : 'info',
+      });
+      return profile;
+    } catch (err) {
+      recordRateLimitAttempt('auth_google');
+      const msg =
+        err instanceof Error
+          ? err.message.replace('Firebase: ', '')
+          : 'Google Sign-In failed.';
+      throw new Error(msg);
+    }
+  },
+
+  async signUp(
     payload: {
       fullName: string;
       email: string;
+      password?: string;
       branch: string;
       year: string;
       enrollmentNo: string;
       phone: string;
     },
     csrfToken?: string
-  ): User {
+  ): Promise<User> {
     if (!verifyCsrfToken(csrfToken)) {
       throw new Error('Invalid security token. Please refresh and try again.');
     }
@@ -92,20 +347,47 @@ export const authService = {
     }
 
     const normalizedEmail = sanitizeText(payload.email).toLowerCase();
-    const existing = dbService
-      .getUsers()
-      .find((u) => u.email.toLowerCase() === normalizedEmail);
-    if (existing) {
-      recordRateLimitAttempt('auth_signup');
-      throw new Error('An account with this email already exists. Please sign in.');
+    let uid = `usr_${Date.now()}`;
+    let needsEmailVerify = false;
+
+    if (firebaseAuth && payload.password) {
+      try {
+        const cred = await createUserWithEmailAndPassword(
+          firebaseAuth,
+          normalizedEmail,
+          payload.password
+        );
+        uid = cred.user.uid;
+        await updateProfile(cred.user, {
+          displayName: sanitizeText(payload.fullName),
+        });
+        await sendEmailVerification(cred.user);
+        await firebaseSignOut(firebaseAuth);
+        needsEmailVerify = true;
+      } catch (err) {
+        recordRateLimitAttempt('auth_signup');
+        const msg =
+          err instanceof Error
+            ? err.message.replace('Firebase: ', '')
+            : 'Failed to create Firebase account.';
+        throw new Error(msg);
+      }
+    } else {
+      const existing = dbService
+        .getUsers()
+        .find((u) => u.email.toLowerCase() === normalizedEmail);
+      if (existing) {
+        recordRateLimitAttempt('auth_signup');
+        throw new Error('An account with this email already exists. Please sign in.');
+      }
     }
 
     const randomDigits = Math.floor(1000 + Math.random() * 9000);
     const newUser: User = {
-      id: `usr_${Date.now()}`,
+      id: uid,
       fullName: sanitizeText(payload.fullName),
       email: normalizedEmail,
-      role: 'member',
+      role: normalizedEmail === SUPER_ADMIN_EMAIL ? 'admin' : 'member',
       membershipTier: 'free',
       titanId: `IT-SRPCE-2026-${randomDigits}`,
       branch: sanitizeText(payload.branch),
@@ -120,6 +402,19 @@ export const authService = {
 
     const saved = dbService.upsertUser(newUser, csrfToken);
     clearRateLimit('auth_signup');
+    dbService.addAuditLog({
+      action: 'MEMBER_SIGN_UP',
+      actor: saved.email,
+      details: `Created profile ${saved.titanId} (verificationSent=${needsEmailVerify})`,
+      severity: 'info',
+    });
+
+    if (needsEmailVerify) {
+      throw new VerificationSentResult(
+        `Verification link sent to ${saved.email}. Please verify your email from your inbox, then click Sign In.`
+      );
+    }
+
     localStorage.setItem(SESSION_KEY, saved.id);
     return saved;
   },
@@ -151,7 +446,9 @@ export const authService = {
   },
 
   signOut(): void {
-    // TODO: Connect Firebase Auth `signOut(auth)` here
+    if (firebaseAuth) {
+      void firebaseSignOut(firebaseAuth);
+    }
     localStorage.removeItem(SESSION_KEY);
   },
 };

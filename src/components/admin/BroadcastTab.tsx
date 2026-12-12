@@ -1,5 +1,12 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, Mail, Send, ShieldAlert, Sparkles } from 'lucide-react';
+import {
+  CheckCircle2,
+  ExternalLink,
+  Mail,
+  Send,
+  ShieldAlert,
+  Sparkles,
+} from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { broadcastSchema } from '../../lib/security';
 import { dbService } from '../../services/db';
@@ -29,6 +36,7 @@ export function BroadcastTab() {
 
   const [audience, setAudience] = useState<BroadcastAudience>('all');
   const [selectedEventId, setSelectedEventId] = useState(events[0]?.id || '');
+  const [selectedUserEmails, setSelectedUserEmails] = useState<string[]>([]);
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [error, setError] = useState('');
@@ -43,6 +51,9 @@ export function BroadcastTab() {
         new Set(users.filter((u) => u.membershipTier === 'pro').map((u) => u.email))
       );
     }
+    if (audience === 'selected') {
+      return Array.from(new Set(selectedUserEmails));
+    }
     return Array.from(
       new Set(
         registrations
@@ -50,7 +61,13 @@ export function BroadcastTab() {
           .map((r) => r.userEmail)
       )
     );
-  }, [audience, selectedEventId, users, registrations]);
+  }, [audience, selectedEventId, selectedUserEmails, users, registrations]);
+
+  const toggleUserEmail = (email: string) => {
+    setSelectedUserEmails((prev) =>
+      prev.includes(email) ? prev.filter((e) => e !== email) : [...prev, email]
+    );
+  };
 
   const applyTemplate = (tpl: (typeof TEMPLATES)[number]) => {
     setSubject(tpl.subject);
@@ -64,7 +81,7 @@ export function BroadcastTab() {
     setSentBanner('');
 
     if (recipientEmails.length === 0) {
-      setError('No recipients match the selected audience.');
+      setError('Select at least one recipient for the broadcast.');
       return;
     }
 
@@ -85,7 +102,6 @@ export function BroadcastTab() {
         ? events.find((ev) => ev.id === selectedEventId)
         : undefined;
 
-    // TODO: Connect Resend / Nodemailer / Firebase Trigger Email extension here
     dbService.sendBroadcast(
       {
         subject: parsed.data.subject,
@@ -95,18 +111,27 @@ export function BroadcastTab() {
         eventTitle: evtObj?.title,
         recipientEmails,
         recipientCount: recipientEmails.length,
-        sentBy: `${user?.fullName || 'Admin'} (${user?.email || 'admin@srpce.ac.in'})`,
+        sentBy: `${user?.fullName || 'Admin'} (${user?.email || 'kingzaid4569@gmail.com'})`,
       },
       csrfToken
     );
 
+    dbService.addAuditLog({
+      action: 'ADMIN_EMAIL_BROADCAST',
+      actor: user?.email || 'kingzaid4569@gmail.com',
+      details: `Dispatched broadcast "${parsed.data.subject}" to ${recipientEmails.length} user(s)`,
+      severity: 'security',
+    });
+
     refreshAll();
     setSentBanner(
-      `Broadcast dispatched to ${recipientEmails.length} recipient(s) and logged below.`
+      `Broadcast logged for ${recipientEmails.length} recipient(s). Use "Open in Email Client (BCC)" for zero-cost Gmail/SMTP delivery or connect Resend.`
     );
-    setSubject('');
-    setBody('');
   };
+
+  const mailtoHref = `mailto:?bcc=${encodeURIComponent(
+    recipientEmails.join(',')
+  )}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
   return (
     <div className="space-y-8">
@@ -118,7 +143,8 @@ export function BroadcastTab() {
               Direct Email &amp; Announcement Broadcaster
             </h2>
             <p className="text-xs text-slate-500">
-              Ready for Resend / Nodemailer / Firebase Trigger Email extension integration.
+              Email all users, Titan Pro+ members, event registrants, or hand-picked
+              individuals.
             </p>
           </div>
 
@@ -159,7 +185,7 @@ export function BroadcastTab() {
         <form onSubmit={handleSend} className="mt-5 space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
                 Target Audience
               </label>
               <select
@@ -168,14 +194,15 @@ export function BroadcastTab() {
                 className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:border-[#7C3AED] focus:outline-none"
               >
                 <option value="all">All Registered Users</option>
-                <option value="pro">Paid Members Only (Titan Pro)</option>
+                <option value="selected">Selected Specific Users</option>
+                <option value="pro">Paid Members Only (Titan Pro+)</option>
                 <option value="event">Registrants of a Specific Event</option>
               </select>
             </div>
 
             {audience === 'event' && (
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
                   Select Event
                 </label>
                 <select
@@ -193,6 +220,36 @@ export function BroadcastTab() {
             )}
           </div>
 
+          {/* Multi-select User Picker when 'selected' is chosen */}
+          {audience === 'selected' && (
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <p className="mb-2 text-xs font-bold text-[#0F172A]">
+                Pick Users to Email ({selectedUserEmails.length} selected)
+              </p>
+              <div className="grid max-h-44 grid-cols-1 gap-1.5 overflow-y-auto sm:grid-cols-2">
+                {users.map((u) => (
+                  <label
+                    key={u.id}
+                    className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedUserEmails.includes(u.email)}
+                      onChange={() => toggleUserEmail(u.email)}
+                      className="h-4 w-4 accent-[#0F172A]"
+                    />
+                    <span className="truncate font-semibold text-[#0F172A]">
+                      {u.fullName}
+                    </span>
+                    <span className="truncate font-mono text-[11px] text-slate-500">
+                      ({u.email})
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Recipient Email Preview */}
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
             <p className="text-xs font-bold text-[#0F172A]">
@@ -200,7 +257,7 @@ export function BroadcastTab() {
             </p>
             {recipientEmails.length === 0 ? (
               <p className="mt-1 text-xs text-slate-500">
-                No recipients found for this audience segment.
+                No recipients selected yet.
               </p>
             ) : (
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -217,7 +274,7 @@ export function BroadcastTab() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
               Email Subject
             </label>
             <input
@@ -231,7 +288,7 @@ export function BroadcastTab() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
               Message Body
             </label>
             <textarea
@@ -244,13 +301,22 @@ export function BroadcastTab() {
             />
           </div>
 
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            {recipientEmails.length > 0 && subject && body && (
+              <a
+                href={mailtoHref}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-xs font-bold text-[#0F172A] hover:bg-slate-50"
+              >
+                <ExternalLink className="h-3.5 w-3.5 text-[#7C3AED]" />
+                Open in Email Client (Free BCC)
+              </a>
+            )}
             <button
               type="submit"
               className="inline-flex items-center gap-2 rounded-full bg-[#0F172A] px-6 py-3 text-sm font-bold text-[#A3E635] transition hover:bg-slate-800"
             >
               <Send className="h-4 w-4" />
-              Send Broadcast ({recipientEmails.length})
+              Send &amp; Log Broadcast ({recipientEmails.length})
             </button>
           </div>
         </form>

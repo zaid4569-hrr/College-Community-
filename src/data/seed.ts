@@ -8,9 +8,9 @@ import type {
 
 export const SEED_USERS: User[] = [
   {
-    id: 'usr_admin_01',
-    fullName: 'Ananya Kulkarni',
-    email: 'admin@srpce.ac.in',
+    id: 'usr_super_zaid',
+    fullName: 'Zaid Khan',
+    email: 'kingzaid4569@gmail.com',
     role: 'admin',
     membershipTier: 'pro',
     titanId: 'IT-SRPCE-2026-0001',
@@ -19,7 +19,7 @@ export const SEED_USERS: User[] = [
     enrollmentNo: 'SRPCE23CSE001',
     phone: '9823011223',
     avatarUrl:
-      'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80',
+      'https://api.dicebear.com/9.x/initials/svg?seed=Zaid%20Khan&backgroundColor=a3e635,7c3aed&textColor=0f172a',
     createdAt: '2026-08-10T09:00:00.000Z',
   },
   {

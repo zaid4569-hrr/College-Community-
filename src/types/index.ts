@@ -94,7 +94,7 @@ export interface CommunityMember {
   bio: string;
 }
 
-export type BroadcastAudience = 'all' | 'pro' | 'event';
+export type BroadcastAudience = 'all' | 'pro' | 'event' | 'selected';
 
 export interface BroadcastLog {
   id: string;

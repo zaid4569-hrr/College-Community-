@@ -6,6 +6,7 @@ import {
   SEED_USERS,
 } from '../data/seed';
 import { sanitizeText, sanitizeUrl, verifyCsrfToken } from '../lib/security';
+import { supabase } from '../lib/supabase';
 import type {
   AuditLogEntry,
   BroadcastLog,
@@ -49,11 +50,17 @@ function assertCsrf(token?: string): void {
   }
 }
 
+let lastSupabaseError: string | null = null;
+
 /**
  * Modular Database Service Layer
- * // TODO: Connect Firebase Auth / Firestore here (replace localStorage reads/writes with Firestore collection queries & mutations).
+ * Syncs with Supabase PostgreSQL (`users`, `event_registrations`, `contact_messages`, `soc_audit_logs`)
+ * and mirrors state in localStorage for fast UI responsiveness.
  */
 export const dbService = {
+  getLastSupabaseError(): string | null {
+    return lastSupabaseError;
+  },
   // ---------------- USERS ----------------
   getUsers(): User[] {
     // TODO: Connect Firestore `users` collection query here
@@ -82,6 +89,33 @@ export const dbService = {
       users.unshift(sanitized);
     }
     writeStore(KEYS.USERS, users);
+
+    if (supabase) {
+      void supabase
+        .from('users')
+        .upsert(
+          {
+            id: sanitized.id,
+            full_name: sanitized.fullName,
+            email: sanitized.email,
+            membership_tier: sanitized.membershipTier,
+            titan_id: sanitized.titanId,
+            branch: sanitized.branch,
+            year: sanitized.year,
+            enrollment_no: sanitized.enrollmentNo,
+            phone: sanitized.phone,
+            avatar_url: sanitized.avatarUrl,
+            created_at: sanitized.createdAt,
+          },
+          { onConflict: 'email' }
+        )
+        .then(({ error }) => {
+          if (error) {
+            lastSupabaseError = `Users sync error (${error.code ?? 'DB'}): ${error.message}`;
+          }
+        });
+    }
+
     return sanitized;
   },
 
@@ -196,6 +230,33 @@ export const dbService = {
 
     regs.unshift(created);
     writeStore(KEYS.REGISTRATIONS, regs);
+
+    if (supabase) {
+      void supabase
+        .from('event_registrations')
+        .insert({
+          id: created.id,
+          registration_code: created.registrationCode,
+          event_id: created.eventId,
+          user_id: created.userId,
+          user_email: created.userEmail,
+          user_name: created.userName,
+          team_name: created.teamName ?? null,
+          team_members: created.teamMembers,
+          branch: created.branch,
+          year: created.year,
+          enrollment_no: created.enrollmentNo,
+          phone: created.phone,
+          status: created.status,
+          registered_at: created.registeredAt,
+        })
+        .then(({ error }) => {
+          if (error) {
+            lastSupabaseError = `Registration sync error (${error.code ?? 'DB'}): ${error.message}`;
+          }
+        });
+    }
+
     return created;
   },
 
@@ -287,6 +348,25 @@ export const dbService = {
     };
     list.unshift(created);
     writeStore(KEYS.CONTACTS, list);
+
+    if (supabase) {
+      void supabase
+        .from('contact_messages')
+        .insert({
+          id: created.id,
+          name: created.name,
+          email: created.email,
+          phone: created.phone ?? null,
+          message: created.message,
+          created_at: created.createdAt,
+        })
+        .then(({ error }) => {
+          if (error) {
+            lastSupabaseError = `Contact sync error (${error.code ?? 'DB'}): ${error.message}`;
+          }
+        });
+    }
+
     return created;
   },
 
@@ -310,7 +390,7 @@ export const dbService = {
   ): AuditLogEntry {
     const logs = this.getAuditLogs();
     const created: AuditLogEntry = {
-      id: `aud_${Date.now()}`,
+      id: `aud_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       action: sanitizeText(entry.action),
       actor: sanitizeText(entry.actor),
       details: sanitizeText(entry.details),
@@ -318,7 +398,121 @@ export const dbService = {
       timestamp: new Date().toISOString(),
     };
     logs.unshift(created);
-    writeStore(KEYS.AUDIT_LOGS, logs.slice(0, 100));
+    writeStore(KEYS.AUDIT_LOGS, logs.slice(0, 150));
+
+    if (supabase) {
+      void supabase
+        .from('soc_audit_logs')
+        .insert({
+          id: created.id,
+          action: created.action,
+          actor: created.actor,
+          details: created.details,
+          severity: created.severity,
+          created_at: created.timestamp,
+        })
+        .then(({ error }) => {
+          if (error) {
+            lastSupabaseError = `SOC log sync error (${error.code ?? 'DB'}): ${error.message}`;
+          }
+        });
+    }
+
     return created;
+  },
+
+  async syncFromSupabase(): Promise<{ ok: boolean; error?: string }> {
+    if (!supabase) {
+      return { ok: false, error: 'Supabase environment variables are not configured.' };
+    }
+    try {
+      const [usersRes, regsRes, msgsRes, logsRes] = await Promise.all([
+        supabase.from('users').select('*'),
+        supabase.from('event_registrations').select('*'),
+        supabase.from('contact_messages').select('*'),
+        supabase
+          .from('soc_audit_logs')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(100),
+      ]);
+
+      const firstError =
+        usersRes.error || regsRes.error || msgsRes.error || logsRes.error;
+      if (firstError) {
+        lastSupabaseError = `${firstError.code ?? 'ERR'}: ${firstError.message}`;
+        return { ok: false, error: lastSupabaseError };
+      }
+
+      lastSupabaseError = null;
+
+      if (usersRes.data && usersRes.data.length > 0) {
+        const mappedUsers: User[] = usersRes.data.map((r) => ({
+          id: r.id,
+          fullName: r.full_name,
+          email: r.email,
+          role: r.role,
+          membershipTier: r.membership_tier,
+          titanId: r.titan_id,
+          branch: r.branch,
+          year: r.year,
+          enrollmentNo: r.enrollment_no,
+          phone: r.phone,
+          avatarUrl: r.avatar_url,
+          createdAt: r.created_at,
+        }));
+        writeStore(KEYS.USERS, mappedUsers);
+      }
+
+      if (regsRes.data && regsRes.data.length > 0) {
+        const mappedRegs: EventRegistration[] = regsRes.data.map((r) => ({
+          id: r.id,
+          registrationCode: r.registration_code,
+          eventId: r.event_id,
+          userId: r.user_id,
+          userEmail: r.user_email,
+          userName: r.user_name,
+          teamName: r.team_name ?? undefined,
+          teamMembers: r.team_members ?? [],
+          branch: r.branch,
+          year: r.year,
+          enrollmentNo: r.enrollment_no,
+          phone: r.phone,
+          status: r.status,
+          registeredAt: r.registered_at,
+        }));
+        writeStore(KEYS.REGISTRATIONS, mappedRegs);
+      }
+
+      if (msgsRes.data && msgsRes.data.length > 0) {
+        const mappedMsgs: ContactMessage[] = msgsRes.data.map((r) => ({
+          id: r.id,
+          name: r.name,
+          email: r.email,
+          phone: r.phone ?? undefined,
+          message: r.message,
+          createdAt: r.created_at,
+        }));
+        writeStore(KEYS.CONTACTS, mappedMsgs);
+      }
+
+      if (logsRes.data && logsRes.data.length > 0) {
+        const mappedLogs: AuditLogEntry[] = logsRes.data.map((r) => ({
+          id: r.id,
+          action: r.action,
+          actor: r.actor,
+          details: r.details,
+          severity: r.severity,
+          timestamp: r.created_at,
+        }));
+        writeStore(KEYS.AUDIT_LOGS, mappedLogs);
+      }
+      return { ok: true };
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : 'Unexpected Supabase sync failure';
+      lastSupabaseError = msg;
+      return { ok: false, error: msg };
+    }
   },
 };

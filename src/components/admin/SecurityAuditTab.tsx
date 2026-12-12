@@ -1,10 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Download, Mail, ShieldCheck, Ticket } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
-/**
- * Prevent CSV formula injection (=, +, -, @) when exporting spreadsheets.
- */
 function safeCsvCell(value: string): string {
   const cleaned = value.replace(/"/g, '""');
   const neutralized = /^[=+\-@]/.test(cleaned) ? `'${cleaned}` : cleaned;
@@ -14,11 +11,19 @@ function safeCsvCell(value: string): string {
 export function SecurityAuditTab() {
   const { events, registrations, contactMessages, auditLogs } = useApp();
   const [selectedEventId, setSelectedEventId] = useState<string>('all');
+  const [severityFilter, setSeverityFilter] = useState<
+    'all' | 'security' | 'warning' | 'info'
+  >('all');
 
   const visibleRegs =
     selectedEventId === 'all'
       ? registrations
       : registrations.filter((r) => r.eventId === selectedEventId);
+
+  const visibleLogs = useMemo(() => {
+    if (severityFilter === 'all') return auditLogs;
+    return auditLogs.filter((l) => l.severity === severityFilter);
+  }, [auditLogs, severityFilter]);
 
   const exportCsv = () => {
     const header = [
@@ -59,6 +64,18 @@ export function SecurityAuditTab() {
     const a = document.createElement('a');
     a.href = url;
     a.download = `innovative-titans-registrations-${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportSocJson = () => {
+    const blob = new Blob([JSON.stringify(visibleLogs, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `soc-audit-logs-${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -179,14 +196,47 @@ export function SecurityAuditTab() {
         )}
       </div>
 
-      {/* Security & RBAC Audit Logs */}
+      {/* SOC-Level Security & RBAC Audit Logs */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h3 className="flex items-center gap-2 text-lg font-extrabold text-[#0F172A]">
-          <ShieldCheck className="h-5 w-5 text-[#7C3AED]" />
-          Security &amp; RBAC Audit Log ({auditLogs.length})
-        </h3>
+        <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="flex items-center gap-2 text-lg font-extrabold text-[#0F172A]">
+              <ShieldCheck className="h-5 w-5 text-[#7C3AED]" />
+              SOC-Level Security &amp; Audit Logs ({visibleLogs.length})
+            </h3>
+            <p className="text-xs text-slate-500">
+              Monitors auth events, rate-limits, admin actions, and verification blocks.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(['all', 'security', 'warning', 'info'] as const).map((sev) => (
+              <button
+                key={sev}
+                type="button"
+                onClick={() => setSeverityFilter(sev)}
+                className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase transition ${
+                  severityFilter === sev
+                    ? 'bg-[#0F172A] text-[#A3E635]'
+                    : 'border border-slate-200 bg-white text-slate-600'
+                }`}
+              >
+                {sev}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={exportSocJson}
+              className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-3 py-1 text-[11px] font-bold text-[#0F172A] hover:bg-slate-50"
+            >
+              <Download className="h-3 w-3" />
+              Export JSON
+            </button>
+          </div>
+        </div>
+
         <div className="mt-4 space-y-2">
-          {auditLogs.slice(0, 15).map((log) => (
+          {visibleLogs.slice(0, 30).map((log) => (
             <div
               key={log.id}
               className="flex flex-col gap-1 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between"
@@ -207,7 +257,7 @@ export function SecurityAuditTab() {
                 <span className="ml-2 text-slate-600">— {log.details}</span>
               </div>
               <span className="font-mono text-[10px] text-slate-400">
-                {new Date(log.timestamp).toLocaleTimeString('en-IN')}
+                {new Date(log.timestamp).toLocaleString('en-IN')}
               </span>
             </div>
           ))}

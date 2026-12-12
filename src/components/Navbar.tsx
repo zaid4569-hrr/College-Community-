@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { BrandLogo } from './BrandLogo';
 
 export function Navbar() {
   const { user, role, registrations, signOut } = useApp();
@@ -35,23 +36,12 @@ export function Navbar() {
   return (
     <header className="no-print sticky top-0 z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Left: Logo + SRPCE Badge */}
+        {/* Left: Brand Logo */}
         <Link
           to="/"
           className="flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] rounded-lg"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F172A] text-[#A3E635] font-extrabold text-sm tracking-tight shadow-xs">
-            IT
-          </div>
-          <div className="flex flex-col">
-            <span className="text-sm sm:text-base font-extrabold tracking-tight text-[#0F172A] leading-none">
-              INNOVATIVE TITANS
-            </span>
-            <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#A3E635] ring-1 ring-[#0F172A]/20" />
-              SRPCE · srpce.ac.in
-            </span>
-          </div>
+          <BrandLogo variant="light" />
         </Link>
 
         {/* Center Links (Desktop) */}
@@ -92,11 +82,11 @@ export function Navbar() {
             <>
               {role === 'admin' && (
                 <Link
-                  to="/admin"
+                  to="/titan-vault-ctrl"
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#7C3AED]/30 bg-[#7C3AED]/10 px-3.5 py-1.5 text-xs font-bold text-[#7C3AED] transition hover:bg-[#7C3AED]/15"
                 >
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  Admin Panel
+                  Control Vault
                 </Link>
               )}
 
@@ -207,12 +197,12 @@ export function Navbar() {
                 </Link>
                 {role === 'admin' && (
                   <Link
-                    to="/admin"
+                    to="/titan-vault-ctrl"
                     onClick={() => setMobileOpen(false)}
                     className="flex items-center gap-2 rounded-xl border border-[#7C3AED]/30 bg-[#7C3AED]/10 px-3.5 py-2.5 text-sm font-bold text-[#7C3AED]"
                   >
                     <ShieldCheck className="h-4 w-4" />
-                    Admin Panel
+                    Control Vault
                   </Link>
                 )}
                 <button
