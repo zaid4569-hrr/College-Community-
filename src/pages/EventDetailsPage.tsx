@@ -174,7 +174,7 @@ export function EventDetailsPage() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/30 to-transparent" />
           <div className="absolute bottom-6 left-6 right-6 text-white">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[#A3E635] px-3 py-1 text-xs font-extrabold text-[#0F172A]">
+              <span className="rounded-full bg-[#7C3AED] px-3 py-1 text-xs font-extrabold text-white">
                 {event.category}
               </span>
               <span className="rounded-full border border-white/30 bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-xs">
@@ -258,7 +258,7 @@ export function EventDetailsPage() {
               <ol className="mt-4 space-y-4 border-l-2 border-slate-200 pl-5">
                 {event.schedule.map((item, idx) => (
                   <li key={idx} className="relative">
-                    <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-[#0F172A] bg-[#A3E635]" />
+                    <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-[#0F172A] bg-[#7C3AED]" />
                     <p className="text-xs font-bold uppercase tracking-wider text-[#7C3AED]">
                       {item.time}
                     </p>
@@ -292,7 +292,7 @@ export function EventDetailsPage() {
                 <ul className="space-y-2.5 text-sm text-slate-700">
                   {event.rules.map((rule, idx) => (
                     <li key={idx} className="flex items-start gap-2.5">
-                      <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0F172A] text-[10px] font-bold text-[#A3E635]">
+                      <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0F172A] text-[10px] font-bold text-[#C4B5FD]">
                         {idx + 1}
                       </span>
                       <span>{rule}</span>
@@ -377,7 +377,7 @@ export function EventDetailsPage() {
                   to="/dashboard"
                   className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F172A] py-2.5 text-sm font-bold text-white hover:bg-slate-800"
                 >
-                  <Ticket className="h-4 w-4 text-[#A3E635]" />
+                  <Ticket className="h-4 w-4 text-[#C4B5FD]" />
                   Open Official Confirmation Pass
                 </Link>
               </div>
@@ -526,7 +526,7 @@ export function EventDetailsPage() {
                   type="submit"
                   className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F172A] py-3 text-sm font-bold text-white transition hover:bg-[#7C3AED]"
                 >
-                  <Users className="h-4 w-4 text-[#A3E635]" />
+                  <Users className="h-4 w-4 text-[#C4B5FD]" />
                   Confirm Registration
                 </button>
               </form>

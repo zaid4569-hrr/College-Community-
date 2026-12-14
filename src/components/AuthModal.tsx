@@ -326,7 +326,7 @@ export function AuthModal() {
             type="submit"
             className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F172A] py-3 text-sm font-bold text-white transition hover:bg-slate-800"
           >
-            <Sparkles className="h-4 w-4 text-[#A3E635]" aria-hidden="true" />
+            <Sparkles className="h-4 w-4 text-[#C4B5FD]" aria-hidden="true" />
             {mode === 'signin' ? 'Sign In to Innovative Titans' : 'Create Titan Account'}
           </button>
         </form>

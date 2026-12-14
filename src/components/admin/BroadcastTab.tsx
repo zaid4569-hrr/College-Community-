@@ -313,7 +313,7 @@ export function BroadcastTab() {
             )}
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-full bg-[#0F172A] px-6 py-3 text-sm font-bold text-[#A3E635] transition hover:bg-slate-800"
+              className="inline-flex items-center gap-2 rounded-full bg-[#0F172A] px-6 py-3 text-sm font-bold text-[#C4B5FD] transition hover:bg-slate-800"
             >
               <Send className="h-4 w-4" />
               Send &amp; Log Broadcast ({recipientEmails.length})
@@ -335,7 +335,7 @@ export function BroadcastTab() {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-extrabold text-[#0F172A]">{log.subject}</p>
-                <span className="rounded-full bg-[#A3E635]/35 px-2.5 py-0.5 text-[10px] font-extrabold text-[#0F172A]">
+                <span className="rounded-full bg-[#7C3AED]/15 px-2.5 py-0.5 text-[10px] font-extrabold text-[#0F172A]">
                   {log.recipientCount} RECIPIENTS · {log.providerStatus}
                 </span>
               </div>

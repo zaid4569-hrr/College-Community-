@@ -1,6 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Award,
@@ -13,7 +12,9 @@ import {
   Zap,
 } from 'lucide-react';
 import { CountdownTimer } from '../components/CountdownTimer';
+import { FrameGlassArcs } from '../components/FrameGlassArcs';
 import { useApp } from '../context/AppContext';
+import { usePageScrollAnimations } from '../lib/gsap';
 import type { EventCategory, EventMode } from '../types';
 
 const MODES: Array<'All' | EventMode> = [
@@ -33,6 +34,8 @@ const CATEGORIES: Array<'All' | EventCategory> = [
 ];
 
 export function LandingPage() {
+  const pageRef = useRef<HTMLDivElement>(null);
+  usePageScrollAnimations(pageRef);
   const { events, registrations, user } = useApp();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -69,52 +72,48 @@ export function LandingPage() {
     });
 
   return (
-    <div id="top">
+    <div id="top" ref={pageRef}>
       {/* HERO SECTION */}
-      <section className="hero-mesh border-b border-slate-200/80">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="mx-auto max-w-4xl text-center"
-          >
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#0F172A]/15 bg-white/90 px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#0F172A] shadow-2xs">
-              <span className="h-2 w-2 rounded-full bg-[#A3E635] ring-2 ring-[#0F172A]/15" />
+      <section className="hero-mesh relative overflow-hidden border-b border-slate-200/70 dark:border-white/10">
+        <FrameGlassArcs position="top-hero" />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+          <div className="mx-auto max-w-4xl text-center">
+            <div className="gsap-hero-item inline-flex items-center gap-2 rounded-full border border-[#0F172A]/15 bg-white/80 px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#0F172A] shadow-2xs backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white">
+              <span className="h-2 w-2 rounded-full bg-[#7C3AED] ring-2 ring-[#0F172A]/15" />
               OFFICIAL TECH COMMUNITY · SMT. RADHIKATAI PANDAV COLLEGE OF ENGINEERING
             </div>
 
-            <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-[#0F172A] sm:text-6xl lg:text-[64px] lg:leading-[1.06]">
+            <h1 className="gsap-hero-item mt-6 text-4xl font-extrabold tracking-tight text-[#0F172A] sm:text-6xl lg:text-[64px] lg:leading-[1.06]">
               Discover campus{' '}
-              <span className="font-[var(--font-serif)] italic font-normal text-[#7C3AED]">
+              <span className="font-[var(--font-serif)] italic font-normal text-[#7C3AED] dark:text-[#A78BFA]">
                 hackathons, fests &amp; workshops.
               </span>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-2xl text-base text-slate-600 sm:text-lg">
+            <p className="gsap-hero-item mx-auto mt-5 max-w-2xl text-base text-slate-600 sm:text-lg">
               Where SRPCE builders, designers, and researchers ship real-world products,
               compete in 24-hour sprints, and lead student-driven tech initiatives on{' '}
               <span className="font-semibold text-[#0F172A]">srpce.ac.in</span>.
             </p>
 
             {/* Live Stats Bar */}
-            <div className="mx-auto mt-8 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 text-center shadow-2xs">
+            <div className="gsap-hero-item mx-auto mt-8 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl border border-slate-200 bg-white/80 px-4 py-3 text-center shadow-2xs backdrop-blur-md">
                 <p className="text-xl font-extrabold text-[#0F172A]">500+</p>
                 <p className="text-xs font-medium text-slate-600">Student Innovators</p>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 text-center shadow-2xs">
+              <div className="rounded-2xl border border-slate-200 bg-white/80 px-4 py-3 text-center shadow-2xs backdrop-blur-md">
                 <p className="text-xl font-extrabold text-[#0F172A]">25+</p>
                 <p className="text-xs font-medium text-slate-600">Hackathons &amp; Workshops</p>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 text-center shadow-2xs">
-                <p className="text-xl font-extrabold text-[#7C3AED]">100%</p>
+              <div className="rounded-2xl border border-slate-200 bg-white/80 px-4 py-3 text-center shadow-2xs backdrop-blur-md">
+                <p className="text-xl font-extrabold text-[#7C3AED] dark:text-[#A78BFA]">100%</p>
                 <p className="text-xs font-medium text-slate-600">Campus-Driven</p>
               </div>
             </div>
 
             {/* Search & Filter Bar */}
-            <div className="mx-auto mt-9 max-w-4xl rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+            <div className="gsap-hero-item mx-auto mt-9 max-w-4xl rounded-2xl border border-slate-200 bg-white/85 p-3 shadow-sm backdrop-blur-xl">
               <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
                 <div className="relative md:col-span-6">
                   <Search
@@ -170,13 +169,13 @@ export function LandingPage() {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* FEATURED UPCOMING EVENTS & HACKATHONS GRID */}
       <section id="events" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="gsap-reveal flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#7C3AED]">
               <Zap className="h-3.5 w-3.5" aria-hidden="true" />
@@ -224,7 +223,7 @@ export function LandingPage() {
             </button>
           </div>
         ) : (
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="gsap-stagger-grid mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
             {filteredUpcomingEvents.map((event) => {
               const regCount = registrations.filter((r) => r.eventId === event.id).length;
               const isProFree = user?.membershipTier === 'pro' && event.price > 0;
@@ -248,7 +247,7 @@ export function LandingPage() {
                       </span>
 
                       {event.price === 0 ? (
-                        <span className="rounded-full bg-[#A3E635] px-3 py-1 text-xs font-extrabold text-[#0F172A] shadow-xs">
+                        <span className="rounded-full bg-[#7C3AED] px-3 py-1 text-xs font-extrabold text-white shadow-xs">
                           FREE
                         </span>
                       ) : (
@@ -330,9 +329,9 @@ export function LandingPage() {
       </section>
 
       {/* BENTO PORTAL NAVIGATION CARDS */}
-      <section className="border-t border-slate-200 bg-white py-16">
+      <section className="border-t border-slate-200/70 py-16 dark:border-white/10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="gsap-stagger-grid grid grid-cols-1 gap-6 md:grid-cols-3">
             <Link
               to="/about"
               className="group flex flex-col justify-between rounded-3xl border border-slate-200 bg-[#FAFAFA] p-7 transition hover:border-[#0F172A]"
@@ -357,7 +356,7 @@ export function LandingPage() {
               className="group flex flex-col justify-between rounded-3xl border-2 border-[#0F172A] bg-[#0F172A] p-7 text-white transition hover:shadow-lg"
             >
               <div>
-                <Award className="h-7 w-7 text-[#A3E635]" />
+                <Award className="h-7 w-7 text-[#C4B5FD]" />
                 <h3 className="mt-4 text-xl font-extrabold text-white">
                   Titan Pro+ Pass
                 </h3>
@@ -366,7 +365,7 @@ export function LandingPage() {
                   hackathon seating for ₹199/yr.
                 </p>
               </div>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#A3E635]">
+              <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#C4B5FD]">
                 View Titan Pro+ <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </Link>

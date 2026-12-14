@@ -2,6 +2,7 @@ import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
   sendEmailVerification,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut as firebaseSignOut,
@@ -330,7 +331,7 @@ export const authService = {
       password?: string;
       branch: string;
       year: string;
-      enrollmentNo: string;
+      enrollmentNo?: string;
       phone: string;
     },
     csrfToken?: string
@@ -392,7 +393,7 @@ export const authService = {
       titanId: `IT-SRPCE-2026-${randomDigits}`,
       branch: sanitizeText(payload.branch),
       year: sanitizeText(payload.year),
-      enrollmentNo: sanitizeText(payload.enrollmentNo).toUpperCase(),
+      enrollmentNo: sanitizeText(payload.enrollmentNo || 'SRPCE-MEMBER').toUpperCase(),
       phone: sanitizeText(payload.phone),
       avatarUrl: `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(
         payload.fullName
@@ -443,6 +444,42 @@ export const authService = {
       membershipTier: 'pro',
     };
     return dbService.upsertUser(updated, csrfToken);
+  },
+
+  async sendPasswordReset(emailRaw: string): Promise<string> {
+    const normalizedEmail = sanitizeText(emailRaw).toLowerCase();
+    if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      throw new Error('Enter your valid registered email address first.');
+    }
+
+    const rateCheck = checkRateLimit(`reset:${normalizedEmail}`, 3, 60_000, 30_000);
+    if (!rateCheck.allowed) {
+      throw new Error(
+        `Too many reset requests. Please wait ${rateCheck.retryAfterSeconds}s.`
+      );
+    }
+
+    if (firebaseAuth) {
+      try {
+        await sendPasswordResetEmail(firebaseAuth, normalizedEmail);
+        dbService.addAuditLog({
+          action: 'PASSWORD_RESET_SENT',
+          actor: normalizedEmail,
+          details: 'Firebase password reset link dispatched',
+          severity: 'info',
+        });
+        return `Password reset link sent to ${normalizedEmail}. Check your inbox & spam folder.`;
+      } catch (err) {
+        recordRateLimitAttempt(`reset:${normalizedEmail}`);
+        const msg =
+          err instanceof Error
+            ? err.message.replace('Firebase: ', '')
+            : 'Could not send password reset email.';
+        throw new Error(msg);
+      }
+    }
+
+    return `Password reset link simulated for ${normalizedEmail} (Firebase Auth not configured).`;
   },
 
   signOut(): void {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { CountdownTimer } from '../components/CountdownTimer';
 import { useApp } from '../context/AppContext';
+import { usePageScrollAnimations } from '../lib/gsap';
 import type { CampusEvent, EventCategory, EventMode } from '../types';
 
 type EventTab = 'Hackathon' | 'Workshop' | 'Coding Contest' | 'Ideathon' | 'Tech Talk' | 'All';
@@ -32,6 +33,8 @@ const MODES: Array<'All' | EventMode> = [
 ];
 
 export function EventsPage() {
+  const pageRef = useRef<HTMLDivElement>(null);
+  usePageScrollAnimations(pageRef);
   const { events, registrations, user } = useApp();
   const [activeTab, setActiveTab] = useState<EventTab>('Hackathon');
   const [searchQuery, setSearchQuery] = useState('');
@@ -101,7 +104,7 @@ export function EventsPage() {
                 COMPLETED
               </span>
             ) : event.price === 0 ? (
-              <span className="rounded-full bg-[#A3E635] px-3 py-1 text-xs font-extrabold text-[#0F172A]">
+              <span className="rounded-full bg-[#7C3AED] px-3 py-1 text-xs font-extrabold text-white">
                 FREE
               </span>
             ) : (
@@ -168,8 +171,8 @@ export function EventsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div>
+    <div ref={pageRef} className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="gsap-hero-item">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#7C3AED]">
           <Zap className="h-3.5 w-3.5" />
           SRPCE Tech Calendar
@@ -195,7 +198,7 @@ export function EventsPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`rounded-full px-4 py-2 text-xs font-bold transition ${
               activeTab === tab.id
-                ? 'bg-[#0F172A] text-[#A3E635]'
+                ? 'bg-[#0F172A] text-[#C4B5FD]'
                 : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
             }`}
           >
@@ -247,7 +250,7 @@ export function EventsPage() {
             match your filter right now.
           </div>
         ) : (
-          <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="gsap-stagger-grid mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
             {upcomingEvents.map((e) => renderEventCard(e, false))}
           </div>
         )}

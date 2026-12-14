@@ -54,7 +54,7 @@ export function MembershipCheckoutModal({ isOpen, onClose }: MembershipCheckoutM
 
         {completed ? (
           <div className="py-4 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#A3E635]/30 text-[#0F172A]">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#7C3AED]/15 text-[#0F172A]">
               <CheckCircle2 className="h-8 w-8 text-emerald-600" />
             </div>
             <h3 className="mt-4 text-xl font-extrabold text-[#0F172A]">
@@ -78,7 +78,7 @@ export function MembershipCheckoutModal({ isOpen, onClose }: MembershipCheckoutM
         ) : (
           <>
             <div className="mb-5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635]/30 px-2.5 py-1 text-[11px] font-bold text-[#0F172A]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#7C3AED]/15 px-2.5 py-1 text-[11px] font-bold text-[#0F172A]">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 SRPCE Annual Membership
               </span>

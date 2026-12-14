@@ -3,9 +3,11 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AuthModal } from './components/AuthModal';
 import { FloatingSidebars } from './components/FloatingSidebars';
 import { Footer } from './components/Footer';
+import { IntroLoader } from './components/IntroLoader';
 import { Navbar } from './components/Navbar';
 import { AdminRoute, MemberRoute } from './components/RouteGuards';
 import { AppProvider } from './context/AppContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { AboutPage } from './pages/AboutPage';
 import { AdminPage } from './pages/AdminPage';
 import { ContactPage } from './pages/ContactPage';
@@ -36,13 +38,15 @@ function ScrollToHash() {
 
 export function App() {
   return (
-    <AppProvider>
-      <BrowserRouter>
-        <ScrollToHash />
-        <div className="flex min-h-screen flex-col bg-[#FAFAFA] text-[#0F172A]">
-          <Navbar />
-          <FloatingSidebars />
-          <main className="flex-1 pb-24 lg:pb-0">
+    <ThemeProvider>
+      <AppProvider>
+        <BrowserRouter>
+          <ScrollToHash />
+          <IntroLoader />
+          <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#F8FAFC] text-[#0F172A] transition-colors duration-300 dark:bg-[#09090D] dark:text-[#F8FAFC]">
+            <Navbar />
+            <FloatingSidebars />
+            <main className="relative z-10 flex-1 pb-24 lg:pb-0">
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/about" element={<AboutPage />} />
@@ -74,11 +78,12 @@ export function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
-          <Footer />
-          <AuthModal />
-        </div>
-      </BrowserRouter>
-    </AppProvider>
+            <Footer />
+            <AuthModal />
+          </div>
+        </BrowserRouter>
+      </AppProvider>
+    </ThemeProvider>
   );
 }
 

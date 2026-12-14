@@ -277,7 +277,7 @@ export function MemberManagerTab() {
           <div className="md:col-span-3 flex justify-end">
             <button
               type="submit"
-              className="rounded-full bg-[#0F172A] px-6 py-2.5 text-sm font-bold text-[#A3E635] hover:bg-slate-800"
+              className="rounded-full bg-[#0F172A] px-6 py-2.5 text-sm font-bold text-[#C4B5FD] hover:bg-slate-800"
             >
               {editingId ? 'Save Member Changes' : 'Add to Directory'}
             </button>
@@ -326,7 +326,7 @@ export function MemberManagerTab() {
                       onClick={() => toggleVerified(m)}
                       className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold transition ${
                         m.isVerifiedTitan
-                          ? 'bg-[#A3E635]/35 text-[#0F172A]'
+                          ? 'bg-[#7C3AED]/15 text-[#0F172A]'
                           : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
                       }`}
                     >
@@ -397,7 +397,7 @@ export function MemberManagerTab() {
                     <span
                       className={`rounded-full px-2.5 py-0.5 font-bold uppercase ${
                         u.membershipTier === 'pro'
-                          ? 'bg-[#A3E635] text-[#0F172A]'
+                          ? 'bg-[#7C3AED] text-white'
                           : 'bg-slate-100 text-slate-600'
                       }`}
                     >

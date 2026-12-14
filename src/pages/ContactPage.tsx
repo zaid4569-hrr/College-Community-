@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   CheckCircle2,
   ExternalLink,
@@ -8,10 +8,13 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { usePageScrollAnimations } from '../lib/gsap';
 import { contactFormSchema } from '../lib/security';
 import { dbService } from '../services/db';
 
 export function ContactPage() {
+  const pageRef = useRef<HTMLDivElement>(null);
+  usePageScrollAnimations(pageRef);
   const { csrfToken, refreshAll } = useApp();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -40,8 +43,8 @@ export function ContactPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-2xl text-center">
+    <div ref={pageRef} className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="gsap-hero-item mx-auto max-w-2xl text-center">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#7C3AED]">
           <Mail className="h-3.5 w-3.5" />
           Official Communication
@@ -58,7 +61,7 @@ export function ContactPage() {
         </p>
       </div>
 
-      <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <div className="gsap-reveal mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Send Us a Message */}
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 lg:col-span-7">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
@@ -148,7 +151,7 @@ export function ContactPage() {
 
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F172A] py-3 text-sm font-bold text-[#A3E635] transition hover:bg-slate-800"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F172A] py-3 text-sm font-bold text-[#C4B5FD] transition hover:bg-slate-800"
             >
               <Send className="h-4 w-4" />
               Send Message

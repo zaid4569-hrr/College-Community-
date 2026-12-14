@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { BadgeCheck, ExternalLink, Github, Linkedin, Users } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { usePageScrollAnimations } from '../lib/gsap';
 import type { MemberGroup } from '../types';
 
 const MEMBER_FILTERS: Array<'All' | MemberGroup> = [
@@ -11,6 +12,8 @@ const MEMBER_FILTERS: Array<'All' | MemberGroup> = [
 ];
 
 export function TeamPage() {
+  const pageRef = useRef<HTMLDivElement>(null);
+  usePageScrollAnimations(pageRef);
   const { communityMembers } = useApp();
   const [memberFilter, setMemberFilter] = useState<'All' | MemberGroup>('All');
 
@@ -20,8 +23,8 @@ export function TeamPage() {
   }, [communityMembers, memberFilter]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div ref={pageRef} className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="gsap-hero-item flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#0F172A]">
             <Users className="h-3.5 w-3.5 text-[#7C3AED]" aria-hidden="true" />
@@ -47,7 +50,7 @@ export function TeamPage() {
               onClick={() => setMemberFilter(group)}
               className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                 memberFilter === group
-                  ? 'border-[#0F172A] bg-[#0F172A] text-[#A3E635]'
+                  ? 'border-[#0F172A] bg-[#0F172A] text-[#C4B5FD]'
                   : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
               }`}
             >
@@ -57,7 +60,7 @@ export function TeamPage() {
         </div>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="gsap-stagger-grid mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {filteredMembers.map((member) => (
           <article
             key={member.id}
@@ -73,7 +76,7 @@ export function TeamPage() {
                 {member.isVerifiedTitan && (
                   <span
                     title="Verified Titan Member"
-                    className="inline-flex items-center gap-1 rounded-full bg-[#A3E635]/30 px-2.5 py-0.5 text-[10px] font-extrabold text-[#0F172A]"
+                    className="inline-flex items-center gap-1 rounded-full bg-[#7C3AED]/15 px-2.5 py-0.5 text-[10px] font-extrabold text-[#0F172A]"
                   >
                     <BadgeCheck className="h-3 w-3 text-emerald-700" />
                     Verified Titan

@@ -113,7 +113,7 @@ export function SecurityAuditTab() {
               type="button"
               onClick={exportCsv}
               disabled={visibleRegs.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#0F172A] px-4 py-2 text-xs font-bold text-[#A3E635] hover:bg-slate-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#0F172A] px-4 py-2 text-xs font-bold text-[#C4B5FD] hover:bg-slate-800 disabled:opacity-50"
             >
               <Download className="h-3.5 w-3.5" />
               Export CSV
@@ -217,7 +217,7 @@ export function SecurityAuditTab() {
                 onClick={() => setSeverityFilter(sev)}
                 className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase transition ${
                   severityFilter === sev
-                    ? 'bg-[#0F172A] text-[#A3E635]'
+                    ? 'bg-[#0F172A] text-[#C4B5FD]'
                     : 'border border-slate-200 bg-white text-slate-600'
                 }`}
               >

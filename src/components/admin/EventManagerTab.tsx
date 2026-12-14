@@ -449,7 +449,7 @@ export function EventManagerTab() {
           <div className="md:col-span-2 flex justify-end pt-2">
             <button
               type="submit"
-              className="rounded-full bg-[#0F172A] px-6 py-2.5 text-sm font-bold text-[#A3E635] transition hover:bg-slate-800"
+              className="rounded-full bg-[#0F172A] px-6 py-2.5 text-sm font-bold text-[#C4B5FD] transition hover:bg-slate-800"
             >
               {editingId ? 'Save Event Changes' : 'Publish Event'}
             </button>

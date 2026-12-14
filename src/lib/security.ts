@@ -159,14 +159,13 @@ export const signUpSchema = signInSchema.extend({
   enrollmentNo: z
     .string()
     .trim()
-    .regex(
-      /^[A-Za-z0-9-]{6,20}$/,
-      'Enrollment / Roll No. must be 6–20 alphanumeric characters'
-    ),
+    .max(20, 'Enrollment / Roll No. is too long')
+    .optional()
+    .default(''),
   phone: z
     .string()
     .trim()
-    .regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number'),
+    .regex(/^(\+91)?[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number (+91)'),
 });
 
 export const eventRegistrationSchema = z.object({

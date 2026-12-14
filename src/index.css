@@ -1,28 +1,189 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
   --color-ink: #0F172A;
-  --color-lime-accent: #A3E635;
-  --color-violet-accent: #7C3AED;
+  --color-tech-blue: #2563EB;
+  --color-violet-accent: #4F46E5;
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
     color: #0F172A;
-    background-color: #FAFAFA;
+    background-color: #F4F7FB;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .dark body {
+    color: #F8FAFC;
+    background-color: #070B14;
   }
 }
 
-/* Subtle Eventopia-inspired editorial pastel mesh */
+/* Radial view-transition animation for @unlumen-ui/theme-switch */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-reveal 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
+
+/* Techie Purple + Lime atmospheric glow ONLY at TOP (hero) & BOTTOM (footer) */
 .hero-mesh {
-  background-color: #FAFAFA;
+  background-color: #F4F7FB;
   background-image:
-    radial-gradient(at 15% 18%, rgba(163, 230, 53, 0.22) 0px, transparent 48%),
-    radial-gradient(at 85% 12%, rgba(124, 58, 237, 0.14) 0px, transparent 45%),
-    radial-gradient(at 52% 82%, rgba(56, 189, 248, 0.12) 0px, transparent 50%);
+    radial-gradient(ellipse 72% 55% at 68% 8%, rgba(124, 58, 237, 0.13) 0%, transparent 65%),
+    radial-gradient(circle at 84% 34%, rgba(163, 230, 53, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 20% 15%, rgba(124, 58, 237, 0.05) 0%, transparent 45%);
+}
+
+.dark .hero-mesh {
+  background-color: #070B14;
+  background-image:
+    radial-gradient(ellipse 75% 60% at 68% 10%, rgba(124, 58, 237, 0.22) 0%, transparent 65%),
+    radial-gradient(circle at 84% 35%, rgba(163, 230, 53, 0.09) 0%, transparent 50%),
+    radial-gradient(circle at 20% 15%, rgba(79, 70, 229, 0.08) 0%, transparent 45%);
+}
+
+.footer-mesh {
+  background-color: #FFFFFF;
+  background-image:
+    radial-gradient(ellipse 70% 80% at 50% 115%, rgba(124, 58, 237, 0.11) 0%, transparent 65%);
+}
+
+.dark .footer-mesh {
+  background-color: #080C17;
+  background-image:
+    radial-gradient(ellipse 75% 85% at 50% 115%, rgba(124, 58, 237, 0.22) 0%, transparent 68%);
+}
+
+/* Universal frosted glass & theme-consistent surfaces across Light & Dark mode */
+main .bg-white,
+main .bg-white\/95,
+main .bg-white\/90,
+main .bg-white\/85,
+main .bg-white\/80,
+main .bg-white\/75,
+main .bg-white\/70 {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.dark main .bg-white,
+.dark main .bg-white\/95,
+.dark main .bg-white\/90,
+.dark main .bg-white\/85,
+.dark main .bg-white\/80,
+.dark main .bg-white\/75,
+.dark main .bg-white\/70,
+.dark main .bg-white\/60,
+.dark main .bg-\[\#FAFAFA\],
+.dark [role="dialog"] .bg-white,
+.dark [role="dialog"].bg-white,
+.dark footer.bg-white,
+.dark footer .bg-white {
+  background-color: rgba(15, 23, 42, 0.82) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #F8FAFC;
+}
+
+.dark main .border-slate-200,
+.dark main .border-slate-200\/80,
+.dark main .border-slate-200\/70,
+.dark main .border-slate-100,
+.dark main .border-slate-300,
+.dark [role="dialog"] .border-slate-200,
+.dark [role="dialog"] .border-slate-300,
+.dark footer .border-slate-200 {
+  border-color: rgba(148, 163, 184, 0.16) !important;
+}
+
+.dark main .text-\[\#0F172A\],
+.dark main .text-slate-900,
+.dark main .text-slate-800,
+.dark [role="dialog"] .text-\[\#0F172A\],
+.dark footer .text-\[\#0F172A\] {
+  color: #F8FAFC !important;
+}
+
+.dark main .text-slate-600,
+.dark main .text-slate-700,
+.dark main .text-slate-500,
+.dark [role="dialog"] .text-slate-600,
+.dark [role="dialog"] .text-slate-700,
+.dark footer .text-slate-600,
+.dark footer .text-slate-500 {
+  color: #CBD5E1 !important;
+}
+
+.dark main .bg-slate-50,
+.dark main .bg-slate-50\/60,
+.dark main .bg-slate-50\/80,
+.dark main .bg-slate-100,
+.dark main .bg-slate-200\/70,
+.dark [role="dialog"] .bg-slate-50,
+.dark [role="dialog"] .bg-slate-100 {
+  background-color: rgba(30, 41, 59, 0.6) !important;
+}
+
+.dark main .bg-purple-50,
+.dark main .bg-violet-50 {
+  background-color: rgba(37, 99, 235, 0.14) !important;
+}
+
+.dark main input,
+.dark main select,
+.dark main textarea,
+.dark [role="dialog"] input,
+.dark [role="dialog"] select,
+.dark [role="dialog"] textarea {
+  background-color: rgba(10, 15, 28, 0.9) !important;
+  color: #F8FAFC !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+}
+
+/* Animated interactive input field styling */
+.input-animated {
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease;
+}
+
+.input-animated:focus {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+}
+
+.dark .input-animated:focus {
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.28);
+}
+
+/* Silent moving button sheen */
+.btn-animated {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background-color 0.22s ease;
+}
+
+.btn-animated:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.32);
+}
+
+.btn-animated:active {
+  transform: translateY(0px) scale(0.98);
 }
 
 /* Print-only styles for Registration Confirmation Pass & Digital Titan ID */
@@ -33,5 +194,7 @@
   .print-only-card {
     box-shadow: none !important;
     border: 2px solid #0F172A !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
   }
 }

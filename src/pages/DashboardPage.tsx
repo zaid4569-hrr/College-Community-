@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
 import {
   BadgeCheck,
   Calendar,
   MapPin,
+  Menu,
   Printer,
+  QrCode,
   Sparkles,
   Ticket,
   Users,
@@ -22,6 +25,7 @@ export function DashboardPage() {
     event: CampusEvent;
   } | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   if (!user) return null;
 
@@ -30,20 +34,98 @@ export function DashboardPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#0F172A]">
-            My Titan Dashboard
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Manage your SRPCE digital membership pass and official event tickets.
-          </p>
+        <div className="flex items-start gap-3">
+          {/* 3-Line Dashboard Component Dropdown */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label="Toggle Dashboard components menu"
+              aria-expanded={menuOpen}
+              className="mt-1 flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white/80 text-[#0F172A] shadow-xs backdrop-blur-md transition hover:border-[#7C3AED] dark:border-white/15 dark:bg-[#120F1D]/85 dark:text-white"
+            >
+              {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+
+            <AnimatePresence>
+              {menuOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -8, scale: 0.96 }}
+                  transition={{ duration: 0.16 }}
+                  className="absolute left-0 top-12 z-40 w-64 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur-xl dark:border-white/15 dark:bg-[#120F1D]/95"
+                >
+                  <p className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#7C3AED] dark:text-[#C4B5FD]">
+                    Dashboard Components
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      document
+                        .getElementById('titan-pass-card')
+                        ?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-[#0F172A] hover:bg-purple-50 dark:text-slate-100 dark:hover:bg-white/10"
+                  >
+                    <QrCode className="h-4 w-4 text-[#7C3AED]" />
+                    Digital Titan ID Pass
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      document
+                        .getElementById('registered-events-panel')
+                        ?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-[#0F172A] hover:bg-purple-50 dark:text-slate-100 dark:hover:bg-white/10"
+                  >
+                    <Ticket className="h-4 w-4 text-[#7C3AED]" />
+                    My Registered Events ({myRegs.length})
+                  </button>
+                  <Link
+                    to="/events"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-[#0F172A] hover:bg-purple-50 dark:text-slate-100 dark:hover:bg-white/10"
+                  >
+                    <Calendar className="h-4 w-4 text-[#7C3AED]" />
+                    Explore Upcoming Events
+                  </Link>
+                  {user.membershipTier === 'free' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setCheckoutOpen(true);
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-[#7C3AED] hover:bg-purple-50 dark:text-[#C4B5FD] dark:hover:bg-white/10"
+                    >
+                      <Sparkles className="h-4 w-4" />
+                      Upgrade to Titan Pro+
+                    </button>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#0F172A]">
+              My Titan Dashboard
+            </h1>
+            <p className="mt-1 text-sm text-slate-600">
+              Manage your SRPCE digital membership pass and official event tickets.
+            </p>
+          </div>
         </div>
 
         {user.membershipTier === 'free' && (
           <button
             type="button"
             onClick={() => setCheckoutOpen(true)}
-            className="inline-flex items-center gap-2 rounded-full bg-[#0F172A] px-5 py-2.5 text-sm font-bold text-[#A3E635] transition hover:bg-slate-800"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0F172A] px-5 py-2.5 text-sm font-bold text-[#C4B5FD] transition hover:bg-slate-800"
           >
             <Sparkles className="h-4 w-4" />
             Upgrade to Titan Pro (₹199/yr)
@@ -53,11 +135,11 @@ export function DashboardPage() {
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Digital Membership Pass */}
-        <div className="lg:col-span-5">
+        <div id="titan-pass-card" className="lg:col-span-5">
           <div className="print-only-card relative overflow-hidden rounded-3xl border border-[#0F172A] bg-[#0F172A] p-6 text-white shadow-lg">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-widest text-[#A3E635]">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-[#C4B5FD]">
                   INNOVATIVE TITANS · SRPCE
                 </p>
                 <h2 className="mt-1 text-xl font-extrabold">{user.fullName}</h2>
@@ -66,7 +148,7 @@ export function DashboardPage() {
               <span
                 className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase ${
                   user.membershipTier === 'pro'
-                    ? 'bg-[#A3E635] text-[#0F172A]'
+                    ? 'bg-[#7C3AED] text-white'
                     : 'bg-white/15 text-white'
                 }`}
               >
@@ -78,7 +160,7 @@ export function DashboardPage() {
             <div className="mt-6 grid grid-cols-2 gap-3 rounded-2xl border border-white/15 bg-white/5 p-4 text-xs">
               <div>
                 <p className="text-slate-400">Titan ID</p>
-                <p className="mt-0.5 font-mono font-bold text-[#A3E635]">
+                <p className="mt-0.5 font-mono font-bold text-[#C4B5FD]">
                   {user.titanId}
                 </p>
               </div>
@@ -122,7 +204,7 @@ export function DashboardPage() {
         </div>
 
         {/* My Registered Events */}
-        <div className="lg:col-span-7">
+        <div id="registered-events-panel" className="lg:col-span-7">
           <div className="rounded-2xl border border-slate-200 bg-white p-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <h2 className="text-lg font-extrabold text-[#0F172A]">
@@ -191,7 +273,7 @@ export function DashboardPage() {
                         onClick={() => setSelectedPass({ reg, event: evt })}
                         className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#0F172A] px-4 py-2 text-xs font-bold text-white hover:bg-[#7C3AED]"
                       >
-                        <Ticket className="h-3.5 w-3.5 text-[#A3E635]" />
+                        <Ticket className="h-3.5 w-3.5 text-[#C4B5FD]" />
                         View Confirmation Pass
                       </button>
                     </div>
@@ -230,7 +312,7 @@ export function DashboardPage() {
                   {selectedPass.event.title}
                 </h3>
               </div>
-              <span className="rounded-full bg-[#A3E635] px-3 py-1 text-xs font-extrabold text-[#0F172A]">
+              <span className="rounded-full bg-[#7C3AED] px-3 py-1 text-xs font-extrabold text-white">
                 CONFIRMED
               </span>
             </div>
@@ -309,7 +391,7 @@ export function DashboardPage() {
                 onClick={() => window.print()}
                 className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#0F172A] py-2.5 text-sm font-bold text-white hover:bg-slate-800"
               >
-                <Printer className="h-4 w-4 text-[#A3E635]" />
+                <Printer className="h-4 w-4 text-[#C4B5FD]" />
                 Print / Save PDF Pass
               </button>
             </div>

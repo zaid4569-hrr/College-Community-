@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -9,8 +10,9 @@ import {
   Lock,
   ShieldAlert,
   Sparkles,
-  UserCheck,
 } from 'lucide-react';
+import { BrandLogo } from '../components/BrandLogo';
+import { ThemeSwitch } from '../components/unlumen-ui/theme-switch';
 import { useApp } from '../context/AppContext';
 import {
   evaluatePasswordStrength,
@@ -34,8 +36,11 @@ const BRANCHES = [
 
 const YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
 
+const INPUT_CLASS =
+  'input-animated w-full rounded-xl border border-slate-300/90 bg-white/90 px-3.5 py-2 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#7C3AED] focus:outline-none dark:border-white/15 dark:bg-slate-950/75 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#A78BFA]';
+
 export function LoginPage() {
-  const { user, signIn, signInWithGoogle, signUp, demoLogin } = useApp();
+  const { user, signIn, signInWithGoogle, signUp } = useApp();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -45,6 +50,7 @@ export function LoginPage() {
   const [infoNotice, setInfoNotice] = useState('');
   const [needsVerify, setNeedsVerify] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [resetBusy, setResetBusy] = useState(false);
 
   // Fields
   const [fullName, setFullName] = useState('');
@@ -52,8 +58,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [branch, setBranch] = useState(BRANCHES[0]);
   const [year, setYear] = useState(YEARS[1]);
-  const [enrollmentNo, setEnrollmentNo] = useState('');
-  const [phone, setPhone] = useState('');
+  const [phoneDigits, setPhoneDigits] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -65,14 +70,30 @@ export function LoginPage() {
 
   const strengthBarColor =
     strength.score === 0
-      ? 'bg-slate-200'
+      ? 'bg-slate-200 dark:bg-slate-700'
       : strength.score === 1
         ? 'bg-red-500'
         : strength.score === 2
           ? 'bg-amber-500'
           : strength.score === 3
-            ? 'bg-lime-500'
-            : 'bg-emerald-600';
+            ? 'bg-[#A3E635]'
+            : 'bg-emerald-500';
+
+  const handleForgotPassword = async () => {
+    setError('');
+    setInfoNotice('');
+    setResetBusy(true);
+    try {
+      const msg = await authService.sendPasswordReset(email);
+      setInfoNotice(msg);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Unable to send reset link.'
+      );
+    } finally {
+      setResetBusy(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,8 +117,7 @@ export function LoginPage() {
           password,
           branch,
           year,
-          enrollmentNo,
-          phone,
+          phone: phoneDigits,
         });
         if (!parsed.success) {
           setError(parsed.error.issues[0]?.message || 'Please check your inputs');
@@ -109,8 +129,8 @@ export function LoginPage() {
           password: parsed.data.password,
           branch: parsed.data.branch,
           year: parsed.data.year,
-          enrollmentNo: parsed.data.enrollmentNo,
-          phone: parsed.data.phone,
+          enrollmentNo: '',
+          phone: `+91${parsed.data.phone.replace(/^\+91/, '')}`,
         });
         navigate('/dashboard');
       }
@@ -130,59 +150,61 @@ export function LoginPage() {
   };
 
   return (
-    <div className="hero-mesh relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-4 py-10">
-      {/* Subtle Ambient Glass Orbs */}
+    <div className="hero-mesh relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-4 py-4">
+      {/* Subtle Ambient Orbs */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-24 top-16 h-72 w-72 rounded-full bg-[#A3E635]/30 blur-3xl"
+        className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#7C3AED]/15 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 bottom-16 h-80 w-80 rounded-full bg-[#7C3AED]/20 blur-3xl"
+        className="pointer-events-none absolute -right-24 bottom-10 h-80 w-80 rounded-full bg-[#A3E635]/12 blur-3xl"
       />
 
-      <div className="relative z-10 w-full max-w-md">
-        <Link
-          to="/"
-          className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/70 px-3.5 py-1.5 text-xs font-bold text-[#0F172A] backdrop-blur-md transition hover:bg-white"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Innovative Titans
-        </Link>
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+        className={`relative z-10 w-full transition-all duration-300 ${
+          mode === 'signup' ? 'max-w-2xl' : 'max-w-lg'
+        }`}
+      >
+        <div className="mb-3 flex items-center justify-between">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/80 px-3.5 py-1.5 text-xs font-bold text-[#0F172A] backdrop-blur-md transition hover:bg-white dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to Innovative Titans
+          </Link>
+          <ThemeSwitch />
+        </div>
 
         {/* Glassmorphic Auth Card */}
-        <div className="rounded-3xl border border-white/70 bg-white/75 p-7 shadow-xl backdrop-blur-xl sm:p-8">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F172A] text-xs font-extrabold text-[#A3E635]">
-                IT
-              </div>
+        <div className="rounded-3xl border border-white/80 bg-white/85 p-5 shadow-2xl backdrop-blur-2xl sm:p-6 dark:border-white/15 dark:bg-[#0D1322]/88">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <BrandLogo variant="auto" compact />
               <div>
-                <p className="text-xs font-extrabold tracking-wider text-[#0F172A]">
-                  INNOVATIVE TITANS
-                </p>
-                <p className="text-[10px] font-semibold text-slate-500">
-                  SRPCE · Secure Portal
+                <h1 className="text-lg font-extrabold tracking-tight text-[#0F172A] dark:text-white sm:text-xl">
+                  {mode === 'signin' ? 'Sign in to your account' : 'Create your Titan account'}
+                </h1>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                  {mode === 'signin'
+                    ? 'Use your registered personal or college email address.'
+                    : 'Register with any valid email to join SRPCE hackathons & workshops.'}
                 </p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white/80 px-2.5 py-1 text-[10px] font-bold text-slate-600">
-              <Lock className="h-3 w-3 text-[#7C3AED]" />
+
+            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white/85 px-2.5 py-1 text-[10px] font-bold text-slate-600 dark:border-white/15 dark:bg-white/5 dark:text-slate-300">
+              <Lock className="h-3 w-3 text-[#7C3AED] dark:text-[#A78BFA]" />
               TLS / RBAC
             </span>
           </div>
 
-          <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-[#0F172A]">
-            {mode === 'signin' ? 'Sign in to your account' : 'Create your Titan account'}
-          </h1>
-          <p className="mt-1 text-xs text-slate-600">
-            {mode === 'signin'
-              ? 'Use your registered personal or college email address.'
-              : 'Register with any valid email to join SRPCE hackathons & workshops.'}
-          </p>
-
           {/* Mode Toggle */}
-          <div className="mt-5 grid grid-cols-2 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1">
+          <div className="mt-4 grid grid-cols-2 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-white/10 dark:bg-white/5">
             <button
               type="button"
               onClick={() => {
@@ -191,8 +213,8 @@ export function LoginPage() {
               }}
               className={`rounded-lg py-2 text-xs font-bold transition ${
                 mode === 'signin'
-                  ? 'bg-white text-[#0F172A] shadow-xs'
-                  : 'text-slate-600 hover:text-[#0F172A]'
+                  ? 'bg-[#7C3AED] text-white shadow-sm'
+                  : 'text-slate-600 hover:text-[#0F172A] dark:text-slate-400 dark:hover:text-white'
               }`}
             >
               Sign In
@@ -205,63 +227,18 @@ export function LoginPage() {
               }}
               className={`rounded-lg py-2 text-xs font-bold transition ${
                 mode === 'signup'
-                  ? 'bg-white text-[#0F172A] shadow-xs'
-                  : 'text-slate-600 hover:text-[#0F172A]'
+                  ? 'bg-[#7C3AED] text-white shadow-sm'
+                  : 'text-slate-600 hover:text-[#0F172A] dark:text-slate-400 dark:hover:text-white'
               }`}
             >
               Create Account
             </button>
           </div>
 
-          {/* Google OAuth Button */}
-          <button
-            type="button"
-            onClick={async () => {
-              setError('');
-              try {
-                await signInWithGoogle();
-                navigate('/dashboard');
-              } catch (err) {
-                setError(
-                  err instanceof Error ? err.message : 'Google Sign-In failed'
-                );
-              }
-            }}
-            className="mt-4 inline-flex w-full items-center justify-center gap-2.5 rounded-full border border-slate-300 bg-white py-2.5 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:bg-slate-50"
-          >
-            <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="#4285F4"
-                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
-              />
-            </svg>
-            Continue with Google
-          </button>
-
-          <div className="my-4 flex items-center gap-3">
-            <div className="h-px flex-1 bg-slate-200" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              or with email
-            </span>
-            <div className="h-px flex-1 bg-slate-200" />
-          </div>
-
           {infoNotice && (
             <div
               role="status"
-              className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50/90 p-3 text-xs font-medium text-emerald-800"
+              className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50/90 p-2.5 text-xs font-medium text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/50 dark:text-emerald-200"
             >
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{infoNotice}</span>
@@ -271,7 +248,7 @@ export function LoginPage() {
           {error && (
             <div
               role="alert"
-              className="mt-4 space-y-2 rounded-xl border border-red-200 bg-red-50/90 p-3 text-xs font-medium text-red-700"
+              className="mt-3 space-y-2 rounded-xl border border-red-200 bg-red-50/90 p-2.5 text-xs font-medium text-red-700 dark:border-red-500/30 dark:bg-red-950/50 dark:text-red-200"
             >
               <div className="flex items-start gap-2">
                 <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
@@ -294,7 +271,7 @@ export function LoginPage() {
                       );
                     }
                   }}
-                  className="rounded-full bg-[#0F172A] px-3 py-1 text-[11px] font-bold text-[#A3E635]"
+                  className="rounded-full bg-[#7C3AED] px-3 py-1 text-[11px] font-bold text-white"
                 >
                   Resend Verification Email
                 </button>
@@ -302,52 +279,139 @@ export function LoginPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
-            {mode === 'signup' && (
+          <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+            <div className={`grid gap-3 ${mode === 'signup' ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
+              {mode === 'signup' && (
+                <div>
+                  <label
+                    htmlFor="login-fullname"
+                    className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  >
+                    Full Name
+                  </label>
+                  <input
+                    id="login-fullname"
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="e.g. Aarav Deshmukh"
+                    className={INPUT_CLASS}
+                  />
+                </div>
+              )}
+
               <div>
                 <label
-                  htmlFor="login-fullname"
-                  className="mb-1 block text-xs font-semibold text-slate-700"
+                  htmlFor="login-email"
+                  className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                 >
-                  Full Name
+                  Email Address
                 </label>
                 <input
-                  id="login-fullname"
-                  type="text"
+                  id="login-email"
+                  type="email"
                   required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Aarav Deshmukh"
-                  className="w-full rounded-xl border border-slate-300/90 bg-white/90 px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#7C3AED] focus:outline-none"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className={INPUT_CLASS}
                 />
+              </div>
+            </div>
+
+            {mode === 'signup' && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label
+                    htmlFor="login-phone"
+                    className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  >
+                    Mobile Number
+                  </label>
+                  <div className="flex items-center overflow-hidden rounded-xl border border-slate-300/90 bg-white/90 focus-within:border-[#7C3AED] dark:border-white/15 dark:bg-slate-950/75 dark:focus-within:border-[#A78BFA]">
+                    <span className="border-r border-slate-200 bg-slate-100/90 px-2.5 py-2 text-xs font-bold text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-slate-200">
+                      +91
+                    </span>
+                    <input
+                      id="login-phone"
+                      type="tel"
+                      inputMode="numeric"
+                      required
+                      maxLength={10}
+                      value={phoneDigits}
+                      onChange={(e) =>
+                        setPhoneDigits(e.target.value.replace(/\D/g, '').slice(0, 10))
+                      }
+                      placeholder="10-digit number"
+                      className="w-full bg-transparent px-2.5 py-2 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="login-branch"
+                    className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  >
+                    Branch
+                  </label>
+                  <select
+                    id="login-branch"
+                    value={branch}
+                    onChange={(e) => setBranch(e.target.value)}
+                    className={`${INPUT_CLASS} text-xs font-medium`}
+                  >
+                    {BRANCHES.map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="login-year"
+                    className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  >
+                    Academic Year
+                  </label>
+                  <select
+                    id="login-year"
+                    value={year}
+                    onChange={(e) => setYear(e.target.value)}
+                    className={`${INPUT_CLASS} text-xs font-medium`}
+                  >
+                    {YEARS.map((y) => (
+                      <option key={y} value={y}>
+                        {y}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             )}
 
             <div>
-              <label
-                htmlFor="login-email"
-                className="mb-1 block text-xs font-semibold text-slate-700"
-              >
-                Email Address
-              </label>
-              <input
-                id="login-email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full rounded-xl border border-slate-300/90 bg-white/90 px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#7C3AED] focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="login-password"
-                className="mb-1 block text-xs font-semibold text-slate-700"
-              >
-                Password (min. 8 characters)
-              </label>
+              <div className="mb-1 flex items-center justify-between">
+                <label
+                  htmlFor="login-password"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                >
+                  Password (min. 8 characters)
+                </label>
+                {mode === 'signin' && (
+                  <button
+                    type="button"
+                    disabled={resetBusy}
+                    onClick={handleForgotPassword}
+                    className="text-[11px] font-bold text-[#7C3AED] transition hover:underline disabled:opacity-60 dark:text-[#C4B5FD]"
+                  >
+                    {resetBusy ? 'Sending link...' : 'Forgot password?'}
+                  </button>
+                )}
+              </div>
               <div className="relative">
                 <input
                   id="login-password"
@@ -357,13 +421,13 @@ export function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter at least 8 characters"
-                  className="w-full rounded-xl border border-slate-300/90 bg-white/90 py-2.5 pl-3.5 pr-10 text-sm text-[#0F172A] focus:border-[#7C3AED] focus:outline-none"
+                  className={`${INPUT_CLASS} pr-10`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0F172A]"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0F172A] dark:hover:text-white"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -373,180 +437,128 @@ export function LoginPage() {
                 </button>
               </div>
 
-              {/* Password Strength Level Checker */}
+              {/* Compact Password Strength Level Checker */}
               {password.length > 0 && (
-                <div className="mt-2.5 rounded-xl border border-slate-200/80 bg-white/80 p-3">
+                <div className="mt-2 rounded-xl border border-slate-200/80 bg-white/80 p-2.5 dark:border-white/10 dark:bg-white/5">
                   <div className="flex items-center justify-between text-[11px] font-bold">
-                    <span className="text-slate-600">Password Strength</span>
+                    <span className="text-slate-600 dark:text-slate-300">Password Strength</span>
                     <span
                       className={
                         strength.score <= 1
-                          ? 'text-red-600'
+                          ? 'text-red-500'
                           : strength.score === 2
-                            ? 'text-amber-600'
-                            : 'text-emerald-700'
+                            ? 'text-amber-500'
+                            : 'text-emerald-500'
                       }
                     >
                       {strength.label}
                     </span>
                   </div>
-                  <div className="mt-1.5 grid grid-cols-4 gap-1">
+                  <div className="mt-1 grid grid-cols-4 gap-1">
                     {[1, 2, 3, 4].map((lvl) => (
                       <div
                         key={lvl}
                         className={`h-1.5 rounded-full transition-all ${
-                          strength.score >= lvl ? strengthBarColor : 'bg-slate-200'
+                          strength.score >= lvl ? strengthBarColor : 'bg-slate-200 dark:bg-slate-700'
                         }`}
                       />
                     ))}
                   </div>
-                  <ul className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-slate-600">
+                  <ul className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] text-slate-600 sm:grid-cols-4 dark:text-slate-300">
                     <li className="flex items-center gap-1">
                       {strength.checks.minLength ? (
-                        <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                        <CheckCircle2 className="h-3 w-3 text-emerald-500" />
                       ) : (
-                        <Circle className="h-3 w-3 text-slate-300" />
+                        <Circle className="h-3 w-3 text-slate-300 dark:text-slate-600" />
                       )}
-                      8+ characters
+                      8+ chars
                     </li>
                     <li className="flex items-center gap-1">
                       {strength.checks.hasUpper ? (
-                        <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                        <CheckCircle2 className="h-3 w-3 text-emerald-500" />
                       ) : (
-                        <Circle className="h-3 w-3 text-slate-300" />
+                        <Circle className="h-3 w-3 text-slate-300 dark:text-slate-600" />
                       )}
-                      Uppercase (A–Z)
+                      Uppercase
                     </li>
                     <li className="flex items-center gap-1">
                       {strength.checks.hasNumber ? (
-                        <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                        <CheckCircle2 className="h-3 w-3 text-emerald-500" />
                       ) : (
-                        <Circle className="h-3 w-3 text-slate-300" />
+                        <Circle className="h-3 w-3 text-slate-300 dark:text-slate-600" />
                       )}
-                      Number (0–9)
+                      Number
                     </li>
                     <li className="flex items-center gap-1">
                       {strength.checks.hasSpecial ? (
-                        <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                        <CheckCircle2 className="h-3 w-3 text-emerald-500" />
                       ) : (
-                        <Circle className="h-3 w-3 text-slate-300" />
+                        <Circle className="h-3 w-3 text-slate-300 dark:text-slate-600" />
                       )}
-                      Symbol (!@#$)
+                      Symbol
                     </li>
                   </ul>
                 </div>
               )}
             </div>
 
-            {mode === 'signup' && (
-              <>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label
-                      htmlFor="login-branch"
-                      className="mb-1 block text-xs font-semibold text-slate-700"
-                    >
-                      Branch
-                    </label>
-                    <select
-                      id="login-branch"
-                      value={branch}
-                      onChange={(e) => setBranch(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300/90 bg-white/90 px-3 py-2.5 text-xs font-medium text-[#0F172A] focus:border-[#7C3AED] focus:outline-none"
-                    >
-                      {BRANCHES.map((b) => (
-                        <option key={b} value={b}>
-                          {b}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="login-year"
-                      className="mb-1 block text-xs font-semibold text-slate-700"
-                    >
-                      Academic Year
-                    </label>
-                    <select
-                      id="login-year"
-                      value={year}
-                      onChange={(e) => setYear(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300/90 bg-white/90 px-3 py-2.5 text-xs font-medium text-[#0F172A] focus:border-[#7C3AED] focus:outline-none"
-                    >
-                      {YEARS.map((y) => (
-                        <option key={y} value={y}>
-                          {y}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label
-                      htmlFor="login-enroll"
-                      className="mb-1 block text-xs font-semibold text-slate-700"
-                    >
-                      Enrollment / Roll No.
-                    </label>
-                    <input
-                      id="login-enroll"
-                      type="text"
-                      required
-                      value={enrollmentNo}
-                      onChange={(e) => setEnrollmentNo(e.target.value)}
-                      placeholder="SRPCE25CSE042"
-                      className="w-full rounded-xl border border-slate-300/90 bg-white/90 px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#7C3AED] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="login-phone"
-                      className="mb-1 block text-xs font-semibold text-slate-700"
-                    >
-                      Phone Number
-                    </label>
-                    <input
-                      id="login-phone"
-                      type="tel"
-                      required
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="9876543210"
-                      className="w-full rounded-xl border border-slate-300/90 bg-white/90 px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#7C3AED] focus:outline-none"
-                    />
-                  </div>
-                </div>
-              </>
-            )}
-
             <button
               type="submit"
-              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F172A] py-3 text-sm font-bold text-white transition hover:bg-slate-800"
+              className="btn-animated mt-1 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#7C3AED] py-2.5 text-sm font-bold text-white shadow-[0_6px_20px_rgba(124,58,237,0.35)] transition hover:bg-[#6D28D9]"
             >
               <Sparkles className="h-4 w-4 text-[#A3E635]" />
-              {mode === 'signin' ? 'Sign In' : 'Create Titan Account'}
+              {mode === 'signin' ? 'Sign In' : 'Create Account'}
             </button>
           </form>
 
-          {/* Subtle Student Demo Preview (No Admin credentials or /admin route disclosed) */}
-          <div className="mt-5 border-t border-slate-200/80 pt-4 text-center">
+          {/* Centered Separate Google OAuth Section */}
+          <div className="my-3.5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              or continue with
+            </span>
+            <div className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
+          </div>
+
+          <div className="flex justify-center">
             <button
               type="button"
-              onClick={() => {
-                demoLogin('member');
-                navigate('/dashboard');
+              onClick={async () => {
+                setError('');
+                try {
+                  await signInWithGoogle();
+                  navigate('/dashboard');
+                } catch (err) {
+                  setError(
+                    err instanceof Error ? err.message : 'Google Sign-In failed'
+                  );
+                }
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#7C3AED]"
+              className="btn-animated inline-flex w-full max-w-xs items-center justify-center gap-2.5 rounded-full border border-slate-300/90 bg-white/95 px-5 py-2.5 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:border-[#7C3AED]/40 hover:bg-slate-50 dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15"
             >
-              <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
-              Quick Preview as Student Member
+              <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                />
+              </svg>
+              Continue with Google
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

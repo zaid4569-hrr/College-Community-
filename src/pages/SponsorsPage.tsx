@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Award, ExternalLink, Handshake, Sparkles } from 'lucide-react';
+import { usePageScrollAnimations } from '../lib/gsap';
 
 const SPONSOR_TIERS = [
   {
@@ -45,9 +47,12 @@ const SPONSOR_TIERS = [
 ];
 
 export function SponsorsPage() {
+  const pageRef = useRef<HTMLDivElement>(null);
+  usePageScrollAnimations(pageRef);
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="max-w-2xl">
+    <div ref={pageRef} className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="gsap-hero-item max-w-2xl">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#7C3AED]">
           <Handshake className="h-3.5 w-3.5" />
           Partners &amp; Sponsors
@@ -68,7 +73,7 @@ export function SponsorsPage() {
         {SPONSOR_TIERS.map((group) => (
           <section key={group.tier}>
             <h2 className="text-lg font-extrabold text-[#0F172A]">{group.tier}</h2>
-            <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="gsap-stagger-grid mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
               {group.items.map((sp) => (
                 <article
                   key={sp.name}
@@ -76,7 +81,7 @@ export function SponsorsPage() {
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F172A] text-sm font-extrabold text-[#A3E635]">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F172A] text-sm font-extrabold text-[#C4B5FD]">
                         {sp.name.slice(0, 2).toUpperCase()}
                       </span>
                       <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-[#7C3AED]">
@@ -118,7 +123,7 @@ export function SponsorsPage() {
         </div>
         <Link
           to="/contact"
-          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#0F172A] px-6 py-3 text-sm font-bold text-[#A3E635] hover:bg-slate-800"
+          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#0F172A] px-6 py-3 text-sm font-bold text-[#C4B5FD] hover:bg-slate-800"
         >
           Request Sponsorship Deck
           <ExternalLink className="h-4 w-4" />

@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -8,6 +9,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
+import { usePageScrollAnimations } from '../lib/gsap';
 
 const LEADERSHIP = [
   {
@@ -45,10 +47,13 @@ const LEADERSHIP = [
 ];
 
 export function AboutPage() {
+  const pageRef = useRef<HTMLDivElement>(null);
+  usePageScrollAnimations(pageRef);
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div ref={pageRef} className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       {/* Welcome to SRPCE Hero Banner */}
-      <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
+      <section className="gsap-hero-item overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <div className="flex flex-col justify-center p-8 sm:p-12 lg:col-span-6">
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#7C3AED]">
@@ -87,7 +92,7 @@ export function AboutPage() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/events"
-                className="inline-flex items-center gap-2 rounded-full bg-[#0F172A] px-6 py-3 text-sm font-bold text-[#A3E635] transition hover:bg-slate-800"
+                className="inline-flex items-center gap-2 rounded-full bg-[#0F172A] px-6 py-3 text-sm font-bold text-[#C4B5FD] transition hover:bg-slate-800"
               >
                 Explore Events
                 <ArrowRight className="h-4 w-4" />
@@ -109,7 +114,7 @@ export function AboutPage() {
               className="h-full w-full object-cover"
             />
             <div className="absolute bottom-4 left-4 right-4 rounded-2xl border border-white/25 bg-[#0F172A]/80 p-4 text-white backdrop-blur-md">
-              <p className="flex items-center gap-2 text-xs font-bold text-[#A3E635]">
+              <p className="flex items-center gap-2 text-xs font-bold text-[#C4B5FD]">
                 <MapPin className="h-3.5 w-3.5" />
                 SRPCE Campus · Besa-Pipla Road, Nagpur
               </p>
@@ -145,7 +150,7 @@ export function AboutPage() {
           </Link>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="gsap-stagger-grid mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {LEADERSHIP.map((leader) => (
             <article
               key={leader.name}
@@ -173,7 +178,7 @@ export function AboutPage() {
       <section className="mt-16 rounded-3xl border border-[#0F172A] bg-[#0F172A] p-8 text-white sm:p-10">
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#A3E635]">
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#C4B5FD]">
               <ShieldCheck className="h-4 w-4" />
               Get Involved at SRPCE
             </p>
@@ -187,7 +192,7 @@ export function AboutPage() {
           <div className="flex flex-wrap gap-3">
             <Link
               to="/membership"
-              className="inline-flex items-center gap-2 rounded-full bg-[#A3E635] px-5 py-2.5 text-sm font-extrabold text-[#0F172A]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#7C3AED] px-5 py-2.5 text-sm font-extrabold text-white"
             >
               <Award className="h-4 w-4" />
               Titan Pro+ Pass

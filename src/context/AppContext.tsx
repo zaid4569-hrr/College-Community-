@@ -39,7 +39,7 @@ interface AppContextValue {
     password: string;
     branch: string;
     year: string;
-    enrollmentNo: string;
+    enrollmentNo?: string;
     phone: string;
   }) => Promise<void>;
   demoLogin: (role: 'member' | 'admin') => void;
@@ -132,7 +132,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       password: string;
       branch: string;
       year: string;
-      enrollmentNo: string;
+      enrollmentNo?: string;
       phone: string;
     }) => {
       const created = await authService.signUp(payload, csrfToken);

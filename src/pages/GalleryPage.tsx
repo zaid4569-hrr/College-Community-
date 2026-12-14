@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Camera, X } from 'lucide-react';
+import { usePageScrollAnimations } from '../lib/gsap';
 
 const GALLERY_ITEMS = [
   {
@@ -55,6 +56,8 @@ const GALLERY_ITEMS = [
 const FILTERS = ['All', 'Hackathons', 'Workshops', 'Campus Life'] as const;
 
 export function GalleryPage() {
+  const pageRef = useRef<HTMLDivElement>(null);
+  usePageScrollAnimations(pageRef);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
   const [lightbox, setLightbox] = useState<(typeof GALLERY_ITEMS)[number] | null>(null);
 
@@ -64,8 +67,8 @@ export function GalleryPage() {
       : GALLERY_ITEMS.filter((item) => item.category === filter);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div ref={pageRef} className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="gsap-hero-item flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#7C3AED]">
             <Camera className="h-3.5 w-3.5" />
@@ -90,7 +93,7 @@ export function GalleryPage() {
               onClick={() => setFilter(f)}
               className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                 filter === f
-                  ? 'border-[#0F172A] bg-[#0F172A] text-[#A3E635]'
+                  ? 'border-[#0F172A] bg-[#0F172A] text-[#C4B5FD]'
                   : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
               }`}
             >
@@ -100,7 +103,7 @@ export function GalleryPage() {
         </div>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="gsap-stagger-grid mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((item) => (
           <button
             key={item.id}
@@ -114,7 +117,7 @@ export function GalleryPage() {
                 alt={item.title}
                 className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
               />
-              <span className="absolute left-3 top-3 rounded-full bg-[#0F172A]/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#A3E635]">
+              <span className="absolute left-3 top-3 rounded-full bg-[#0F172A]/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#C4B5FD]">
                 {item.category}
               </span>
             </div>

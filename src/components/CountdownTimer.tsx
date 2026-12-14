@@ -39,7 +39,7 @@ export function CountdownTimer({ deadlineIso, compact = false }: CountdownTimerP
 
   if (timeLeft.expired) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-slate-600">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-slate-700 backdrop-blur-md">
         <Clock className="h-3 w-3" aria-hidden="true" />
         REGISTRATION CLOSED
       </span>
@@ -50,22 +50,18 @@ export function CountdownTimer({ deadlineIso, compact = false }: CountdownTimerP
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border border-[#0F172A]/15 bg-[#A3E635]/25 px-2.5 py-1 font-mono font-semibold tracking-wide text-[#0F172A] ${
+      className={`inline-flex items-center gap-1.5 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/90 px-2.5 py-1 font-mono font-semibold tracking-wide text-white shadow-xs backdrop-blur-md ${
         compact ? 'text-[10px]' : 'text-[11px]'
       }`}
       aria-label={`Registration closes in ${timeLeft.days} days ${timeLeft.hours} hours ${timeLeft.minutes} minutes`}
     >
-      <Clock className="h-3 w-3 text-[#0F172A]" aria-hidden="true" />
+      <Clock className="h-3 w-3 text-purple-100" aria-hidden="true" />
       CLOSES IN {pad(timeLeft.days)} DAYS {pad(timeLeft.hours)} HRS {pad(timeLeft.minutes)} MIN
     </span>
   );
 }
 
-interface DigitalCountdownProps {
-  targetIso: string;
-}
-
-export function DigitalCountdown({ targetIso }: DigitalCountdownProps) {
+export function DigitalCountdown({ targetIso }: { targetIso: string }) {
   const [timeLeft, setTimeLeft] = useState<TimeParts>(() => computeRemaining(targetIso));
 
   useEffect(() => {
@@ -77,7 +73,6 @@ export function DigitalCountdown({ targetIso }: DigitalCountdownProps) {
   }, [targetIso]);
 
   const pad = (n: number) => String(n).padStart(2, '0');
-
   const segments = [
     { label: 'DAYS', value: pad(timeLeft.days) },
     { label: 'HOURS', value: pad(timeLeft.hours) },
@@ -86,21 +81,13 @@ export function DigitalCountdown({ targetIso }: DigitalCountdownProps) {
   ];
 
   return (
-    <div
-      className="inline-flex items-center divide-x divide-amber-500/25 rounded-xl border border-amber-400/50 bg-[#050d10]/85 px-2 py-2.5 shadow-[0_0_25px_rgba(245,158,11,0.18)] backdrop-blur-md sm:px-3"
-      aria-label="Flagship hackathon countdown"
-    >
+    <div className="inline-flex items-center divide-x divide-purple-400/25 rounded-xl border border-[#7C3AED]/40 bg-[#0B0914]/85 px-2 py-2.5 backdrop-blur-md sm:px-3">
       {segments.map((seg) => (
         <div key={seg.label} className="flex min-w-[56px] flex-col items-center px-2.5 sm:min-w-[68px] sm:px-3.5">
-          <span
-            className="font-mono text-2xl font-black tracking-wider text-amber-400 tabular-nums sm:text-3xl"
-            style={{
-              textShadow: '0 0 12px rgba(251, 191, 36, 0.75)',
-            }}
-          >
+          <span className="font-mono text-2xl font-black tracking-wider text-white tabular-nums sm:text-3xl">
             {seg.value}
           </span>
-          <span className="mt-1 text-[9px] font-bold tracking-[0.2em] text-amber-200/70 sm:text-[10px]">
+          <span className="mt-1 text-[9px] font-bold tracking-[0.2em] text-purple-300 sm:text-[10px]">
             {seg.label}
           </span>
         </div>
