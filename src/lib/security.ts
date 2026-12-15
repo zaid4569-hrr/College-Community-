@@ -13,6 +13,26 @@ export function sanitizeText(input: string): string {
     .trim();
 }
 
+const SQLI_PATTERN =
+  /(\b(union\s+select|drop\s+table|insert\s+into|delete\s+from|update\s+\w+\s+set|alter\s+table|exec(\s|\+)+(s|x)p\w+)\b|--|;\s*--|\/\*[\s\S]*?\*\/|'\s+or\s+['\d]+=)/i;
+
+/**
+ * Detects common SQL injection signatures in untrusted user input.
+ */
+export function detectSqlInjection(input: string): boolean {
+  return SQLI_PATTERN.test(input);
+}
+
+/**
+ * Combined XSS + SQLi strict sanitizer for forms, search bars, and DB writes.
+ */
+export function sanitizeStrictInput(input: string): string {
+  return sanitizeText(input)
+    .replace(/--|\/\*|\*\//g, '')
+    .replace(/[';]/g, '')
+    .trim();
+}
+
 export function sanitizeUrl(url: string): string {
   const trimmed = url.trim();
   if (!trimmed) return '';
@@ -154,8 +174,8 @@ export const signUpSchema = signInSchema.extend({
     .trim()
     .min(2, 'Full name must be at least 2 characters')
     .max(80, 'Name is too long'),
-  branch: z.string().min(2, 'Select your branch'),
-  year: z.string().min(2, 'Select your academic year'),
+  branch: z.string().optional().default('Not set'),
+  year: z.string().optional().default('Not set'),
   enrollmentNo: z
     .string()
     .trim()

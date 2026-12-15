@@ -76,24 +76,28 @@ export function LandingPage() {
       {/* HERO SECTION */}
       <section className="hero-mesh relative overflow-hidden border-b border-slate-200/70 dark:border-white/10">
         <FrameGlassArcs position="top-hero" />
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          <div className="mx-auto max-w-4xl text-center">
-            <div className="gsap-hero-item inline-flex items-center gap-2 rounded-full border border-[#0F172A]/15 bg-white/80 px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#0F172A] shadow-2xs backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white">
-              <span className="h-2 w-2 rounded-full bg-[#7C3AED] ring-2 ring-[#0F172A]/15" />
-              OFFICIAL TECH COMMUNITY · SMT. RADHIKATAI PANDAV COLLEGE OF ENGINEERING
+        <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-8 sm:py-16 lg:px-16">
+          <div className="mx-auto max-w-5xl text-center">
+            <div className="gsap-hero-item inline-flex items-center gap-2.5 rounded-full border border-[#7C3AED]/20 bg-[#FAF7F2]/90 px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#0F172A] shadow-2xs backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white">
+              <img
+                src="/images/srpce-logo.png"
+                alt="SRPCE Crest"
+                className="h-6 w-6 rounded-full object-contain"
+              />
+              <span>OFFICIAL TECH COMMUNITY · SMT. RADHIKATAI PANDAV COLLEGE OF ENGINEERING</span>
             </div>
 
-            <h1 className="gsap-hero-item mt-6 text-4xl font-extrabold tracking-tight text-[#0F172A] sm:text-6xl lg:text-[64px] lg:leading-[1.06]">
+            <h1 className="gsap-hero-item mt-6 text-4xl font-black tracking-tight text-[#0F172A] sm:text-6xl lg:text-[66px] lg:leading-[1.04] dark:text-white">
               Discover campus{' '}
-              <span className="font-[var(--font-serif)] italic font-normal text-[#7C3AED] dark:text-[#A78BFA]">
+              <span className="font-[var(--font-serif)] italic font-normal text-[#65A30D] dark:text-[#A3E635]">
                 hackathons, fests &amp; workshops.
               </span>
             </h1>
 
-            <p className="gsap-hero-item mx-auto mt-5 max-w-2xl text-base text-slate-600 sm:text-lg">
+            <p className="gsap-hero-item mx-auto mt-5 max-w-2xl text-base text-slate-700 sm:text-lg dark:text-white">
               Where SRPCE builders, designers, and researchers ship real-world products,
               compete in 24-hour sprints, and lead student-driven tech initiatives on{' '}
-              <span className="font-semibold text-[#0F172A]">srpce.ac.in</span>.
+              <span className="font-bold text-[#7C3AED] dark:text-[#A3E635]">srpce.ac.in</span>.
             </p>
 
             {/* Live Stats Bar */}
@@ -113,7 +117,7 @@ export function LandingPage() {
             </div>
 
             {/* Search & Filter Bar */}
-            <div className="gsap-hero-item mx-auto mt-9 max-w-4xl rounded-2xl border border-slate-200 bg-white/85 p-3 shadow-sm backdrop-blur-xl">
+            <div className="gsap-hero-item mx-auto mt-9 max-w-5xl rounded-2xl border border-slate-200 bg-white/85 p-3 shadow-sm backdrop-blur-xl">
               <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
                 <div className="relative md:col-span-6">
                   <Search
@@ -174,7 +178,7 @@ export function LandingPage() {
       </section>
 
       {/* FEATURED UPCOMING EVENTS & HACKATHONS GRID */}
-      <section id="events" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section id="events" className="mx-auto max-w-[1440px] lg:px-14 px-4 py-16 sm:px-6 lg:px-8">
         <div className="gsap-reveal flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#7C3AED]">
@@ -330,7 +334,7 @@ export function LandingPage() {
 
       {/* BENTO PORTAL NAVIGATION CARDS */}
       <section className="border-t border-slate-200/70 py-16 dark:border-white/10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1440px] lg:px-14 px-4 sm:px-6 lg:px-8">
           <div className="gsap-stagger-grid grid grid-cols-1 gap-6 md:grid-cols-3">
             <Link
               to="/about"

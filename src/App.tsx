@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AuthModal } from './components/AuthModal';
 import { FloatingSidebars } from './components/FloatingSidebars';
 import { Footer } from './components/Footer';
+import { GravityStarsBackground } from './components/GravityStarsBackground';
 import { IntroLoader } from './components/IntroLoader';
 import { Navbar } from './components/Navbar';
 import { AdminRoute, MemberRoute } from './components/RouteGuards';
@@ -18,6 +19,7 @@ import { GalleryPage } from './pages/GalleryPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { MembershipPage } from './pages/MembershipPage';
+import { PrivacyPage } from './pages/PrivacyPage';
 import { SponsorsPage } from './pages/SponsorsPage';
 import { TeamPage } from './pages/TeamPage';
 
@@ -43,7 +45,8 @@ export function App() {
         <BrowserRouter>
           <ScrollToHash />
           <IntroLoader />
-          <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#F8FAFC] text-[#0F172A] transition-colors duration-300 dark:bg-[#09090D] dark:text-[#F8FAFC]">
+          <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#FAF7F2] text-[#0F172A] transition-colors duration-300 dark:bg-[#070B14] dark:text-[#F8FAFC]">
+            <GravityStarsBackground />
             <Navbar />
             <FloatingSidebars />
             <main className="relative z-10 flex-1 pb-24 lg:pb-0">
@@ -57,6 +60,7 @@ export function App() {
               <Route path="/events/:id" element={<EventDetailsPage />} />
               <Route path="/membership" element={<MembershipPage />} />
               <Route path="/contact" element={<ContactPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route
                 path="/dashboard"

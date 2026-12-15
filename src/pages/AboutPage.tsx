@@ -51,15 +51,22 @@ export function AboutPage() {
   usePageScrollAnimations(pageRef);
 
   return (
-    <div ref={pageRef} className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div ref={pageRef} className="mx-auto max-w-[1440px] lg:px-14 px-4 py-12 sm:px-6 lg:px-8">
       {/* Welcome to SRPCE Hero Banner */}
       <section className="gsap-hero-item overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <div className="flex flex-col justify-center p-8 sm:p-12 lg:col-span-6">
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#7C3AED]">
-              <Building2 className="h-3.5 w-3.5" />
-              Welcome to SRPCE
-            </span>
+            <div className="flex items-center gap-3">
+              <img
+                src="/images/srpce-logo.png"
+                alt="SRPCE Crest"
+                className="h-11 w-11 rounded-xl object-contain bg-white p-1 shadow-xs"
+              />
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#7C3AED]">
+                <Building2 className="h-3.5 w-3.5" />
+                Welcome to SRPCE
+              </span>
+            </div>
             <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-5xl">
               Smt. Radhikatai Pandav College of{' '}
               <span className="font-[var(--font-serif)] italic font-normal text-[#7C3AED]">
@@ -92,10 +99,10 @@ export function AboutPage() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/events"
-                className="inline-flex items-center gap-2 rounded-full bg-[#0F172A] px-6 py-3 text-sm font-bold text-[#C4B5FD] transition hover:bg-slate-800"
+                className="btn-animated inline-flex items-center gap-2 rounded-full bg-[#7C3AED] px-6 py-3 text-sm font-bold text-white shadow-[0_4px_16px_rgba(124,58,237,0.35)] transition hover:bg-[#6D28D9]"
               >
                 Explore Events
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 text-[#A3E635]" />
               </Link>
               <Link
                 to="/team"
@@ -109,7 +116,7 @@ export function AboutPage() {
 
           <div className="relative min-h-[300px] lg:col-span-6">
             <img
-              src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=80"
+              src="/images/srpce-campus.jpg"
               alt="Smt. Radhikatai Pandav College of Engineering Campus"
               className="h-full w-full object-cover"
             />

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BrandLogo } from './BrandLogo';
+import { SlidingDashboardMenu } from './SlidingDashboardMenu';
 import { ThemeSwitch } from './unlumen-ui/theme-switch';
 
 export function Navbar() {
@@ -36,7 +37,7 @@ export function Navbar() {
 
   return (
     <header className="no-print sticky top-0 z-40 border-b border-slate-200/70 bg-white/75 backdrop-blur-xl transition-colors dark:border-white/10 dark:bg-[#090B10]/80">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:px-12">
         <Link
           to="/"
           className="flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] rounded-lg"
@@ -112,36 +113,13 @@ export function Navbar() {
                 </button>
 
                 {dashMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-slate-200/90 bg-white/95 p-1.5 shadow-xl backdrop-blur-xl dark:border-white/15 dark:bg-[#111624]/95">
-                    <Link
-                      to="/dashboard"
-                      onClick={() => setDashMenuOpen(false)}
-                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] hover:bg-purple-50 hover:text-[#7C3AED] dark:text-slate-200 dark:hover:bg-white/10"
-                    >
-                      <LayoutDashboard className="h-3.5 w-3.5 text-[#7C3AED]" />
-                      Dashboard Overview
-                    </Link>
-                    <Link
-                      to="/events"
-                      onClick={() => setDashMenuOpen(false)}
-                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] hover:bg-purple-50 hover:text-[#7C3AED] dark:text-slate-200 dark:hover:bg-white/10"
-                    >
-                      <Sparkles className="h-3.5 w-3.5 text-[#84CC16]" />
-                      Explore Events ({userRegCount})
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDashMenuOpen(false);
-                        signOut();
-                        navigate('/');
-                      }}
-                      className="mt-1 flex w-full items-center gap-2 rounded-xl border-t border-slate-100 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 dark:border-white/10 dark:text-red-400 dark:hover:bg-red-950/40"
-                    >
-                      <LogOut className="h-3.5 w-3.5" />
-                      Sign Out
-                    </button>
-                  </div>
+                  <SlidingDashboardMenu
+                    onClose={() => setDashMenuOpen(false)}
+                    onSignOut={() => {
+                      signOut();
+                      navigate('/');
+                    }}
+                  />
                 )}
               </div>
             </>

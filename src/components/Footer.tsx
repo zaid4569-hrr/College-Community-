@@ -13,7 +13,7 @@ export function Footer() {
       <FrameGlassArcs position="bottom-footer" />
 
       <footer className="border-t border-slate-200/80 bg-white transition-colors dark:border-white/10 dark:bg-[#080C17]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1440px] lg:px-14 px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <div>
               <BrandLogo variant="auto" />
@@ -70,6 +70,11 @@ export function Footer() {
                   <li>
                     <Link to="/dashboard" className="hover:text-[#7C3AED] dark:hover:text-[#A78BFA]">
                       My Dashboard
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/privacy" className="hover:text-[#7C3AED] dark:hover:text-[#A78BFA]">
+                      Privacy Policy
                     </Link>
                   </li>
                 </ul>

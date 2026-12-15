@@ -8,9 +8,9 @@ import type {
 
 export const SEED_USERS: User[] = [
   {
-    id: 'usr_super_zaid',
-    fullName: 'Zaid Khan',
-    email: 'kingzaid4569@gmail.com',
+    id: 'usr_super_vault',
+    fullName: 'Vault Coordinator',
+    email: 'vault-ops@srpce.ac.in',
     role: 'admin',
     membershipTier: 'pro',
     titanId: 'IT-SRPCE-2026-0001',

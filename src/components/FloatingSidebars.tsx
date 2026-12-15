@@ -78,36 +78,31 @@ export function FloatingSidebars() {
         })}
       </motion.aside>
 
-      {/* Bottom-Left AI Chatbot Trigger & Walking AI Buddy Toggle */}
+      {/* Bottom-Left AI Bot Logo + Eye Button (No borders; Black in Light mode, White in Dark mode) */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="no-print fixed bottom-5 left-4 z-30 hidden lg:flex items-center gap-2 rounded-full border border-slate-200/85 bg-white/90 p-1.5 shadow-lg backdrop-blur-xl dark:border-white/15 dark:bg-[#111624]/90"
+        className="no-print fixed bottom-5 left-4 z-30 hidden lg:flex items-center gap-2"
       >
         <button
           type="button"
           onClick={() => setAiOpen((v) => !v)}
           title="Titan AI Helper"
           aria-label="Toggle Titan AI Helper"
-          className="btn-animated inline-flex h-10 items-center gap-2 rounded-full bg-[#7C3AED] px-3.5 text-xs font-bold text-white shadow-[0_4px_16px_rgba(124,58,237,0.45)] hover:bg-[#6D28D9]"
+          className="flex h-10 w-10 items-center justify-center rounded-full text-[#0F172A] transition hover:scale-110 dark:text-white"
         >
-          <EchoHoodedLogo className="h-5 w-5" />
-          <span>Titan AI</span>
+          <EchoHoodedLogo className="h-8 w-8" />
         </button>
 
         <button
           type="button"
           onClick={toggleBuddy}
-          title={buddyVisible ? 'Hide Walking AI Buddy' : 'Show Walking AI Buddy'}
-          aria-label={buddyVisible ? 'Hide Walking AI Buddy' : 'Show Walking AI Buddy'}
-          className={`flex h-9 w-9 items-center justify-center rounded-full border text-xs transition ${
-            buddyVisible
-              ? 'border-[#A3E635]/60 bg-[#A3E635]/15 text-[#4D7C0F] dark:text-[#A3E635]'
-              : 'border-slate-200 text-slate-400 hover:text-[#0F172A] dark:border-white/15 dark:hover:text-white'
-          }`}
+          title={buddyVisible ? 'Hide AI Buddy' : 'Show AI Buddy'}
+          aria-label={buddyVisible ? 'Hide AI Buddy' : 'Show AI Buddy'}
+          className="flex h-9 w-9 items-center justify-center rounded-full text-[#0F172A] transition hover:scale-110 dark:text-white"
         >
-          {buddyVisible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+          {buddyVisible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4 opacity-50" />}
         </button>
       </motion.div>
 
@@ -206,10 +201,10 @@ export function FloatingSidebars() {
         </a>
       </motion.aside>
 
-      {/* Mobile Bottom Expanding Pill Navigation + Center Glowing Chat Orb */}
+      {/* Mobile & Tablet Bottom White Pill Navigation + Clean Bot Logo Orb */}
       <nav
         aria-label="Mobile expanding pill navigation"
-        className="no-print fixed bottom-3 left-1/2 z-40 flex w-[calc(100vw-1rem)] max-w-md -translate-x-1/2 items-center justify-between gap-1 rounded-full border border-slate-200/80 bg-white/90 px-2 py-1.5 shadow-xl backdrop-blur-xl dark:border-white/15 dark:bg-[#14141C]/92 lg:hidden"
+        className="no-print fixed bottom-3 left-1/2 z-40 flex w-[calc(100vw-1rem)] max-w-md -translate-x-1/2 items-center justify-between gap-1 rounded-full border border-slate-200/90 bg-white/95 px-2 py-1.5 shadow-xl backdrop-blur-xl dark:border-white/15 dark:bg-[#111624]/95 lg:hidden"
       >
         {LEFT_NAV.slice(0, 3).map((item) => {
           const Icon = item.icon;
@@ -243,18 +238,18 @@ export function FloatingSidebars() {
           );
         })}
 
-        {/* Center Protruding AI Chat Orb */}
+        {/* Center Bot Logo Orb (No colored fill, theme-adaptive) */}
         <div className="relative -mt-6 flex flex-col items-center px-1">
           <button
             type="button"
             onClick={() => setAiOpen((v) => !v)}
             aria-label="Open Titan AI Chat"
-            className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#7C3AED] to-[#4C1D95] text-white shadow-[0_0_22px_rgba(124,58,237,0.65)] transition active:scale-95 dark:border-[#111624]"
+            className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0F172A] shadow-lg transition active:scale-95 dark:border-white/15 dark:bg-[#111624] dark:text-white"
           >
-            <EchoHoodedLogo className="h-7 w-7" />
+            <EchoHoodedLogo className="h-8 w-8" />
           </button>
-          <span className="mt-0.5 text-[9px] font-extrabold tracking-wider text-[#7C3AED] dark:text-[#A3E635]">
-            CHAT
+          <span className="mt-0.5 text-[9px] font-extrabold tracking-wider text-[#0F172A] dark:text-white">
+            AI
           </span>
         </div>
 

@@ -21,7 +21,21 @@ import type { User } from '../types';
 import { dbService } from './db';
 
 const SESSION_KEY = 'it_srpce_active_user_id_v1';
-const SUPER_ADMIN_EMAIL = 'kingzaid4569@gmail.com';
+
+async function isConfiguredAdminEmail(email: string): Promise<boolean> {
+  const normalized = email.trim().toLowerCase();
+  const envEmail = (import.meta.env.VITE_ADMIN_EMAIL as string | undefined)?.trim().toLowerCase();
+  if (envEmail && normalized === envEmail) return true;
+
+  const envHash = (import.meta.env.VITE_ADMIN_EMAIL_SHA256 as string | undefined)?.trim().toLowerCase();
+  if (envHash && typeof crypto !== 'undefined' && crypto.subtle) {
+    const encoded = new TextEncoder().encode(normalized);
+    const digest = await crypto.subtle.digest('SHA-256', encoded);
+    const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+    if (hex === envHash) return true;
+  }
+  return false;
+}
 
 export class EmailNotVerifiedError extends Error {
   constructor(message: string) {
@@ -128,10 +142,10 @@ export const authService = {
               u.id === fbUser.uid || u.email.toLowerCase() === normalizedEmail
           );
 
-        const resolvedRole =
-          normalizedEmail === SUPER_ADMIN_EMAIL
-            ? 'admin'
-            : remoteMeta?.role ?? profile?.role ?? 'member';
+        const isAdminEmail = await isConfiguredAdminEmail(normalizedEmail);
+        const resolvedRole = isAdminEmail
+          ? 'admin'
+          : remoteMeta?.role ?? profile?.role ?? 'member';
 
         if (!profile) {
           const randomDigits = Math.floor(1000 + Math.random() * 9000);
@@ -274,11 +288,11 @@ export const authService = {
         .getUsers()
         .find((u) => u.id === fbUser.uid || u.email.toLowerCase() === email);
 
+      const isAdminEmail = await isConfiguredAdminEmail(email);
       const randomDigits = Math.floor(1000 + Math.random() * 9000);
-      const resolvedRole =
-        email === SUPER_ADMIN_EMAIL
-          ? 'admin'
-          : remoteMeta?.role ?? existing?.role ?? 'member';
+      const resolvedRole = isAdminEmail
+        ? 'admin'
+        : remoteMeta?.role ?? existing?.role ?? 'member';
 
       const profile = dbService.upsertUser(
         {
@@ -383,12 +397,13 @@ export const authService = {
       }
     }
 
+    const isAdminEmail = await isConfiguredAdminEmail(normalizedEmail);
     const randomDigits = Math.floor(1000 + Math.random() * 9000);
     const newUser: User = {
       id: uid,
       fullName: sanitizeText(payload.fullName),
       email: normalizedEmail,
-      role: normalizedEmail === SUPER_ADMIN_EMAIL ? 'admin' : 'member',
+      role: isAdminEmail ? 'admin' : 'member',
       membershipTier: 'free',
       titanId: `IT-SRPCE-2026-${randomDigits}`,
       branch: sanitizeText(payload.branch),

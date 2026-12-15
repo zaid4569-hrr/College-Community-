@@ -10,6 +10,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { AdminQrScannerPanel } from '../components/admin/AdminQrScannerPanel';
 import { BroadcastTab } from '../components/admin/BroadcastTab';
 import { EventManagerTab } from '../components/admin/EventManagerTab';
 import { MemberManagerTab } from '../components/admin/MemberManagerTab';
@@ -18,7 +19,7 @@ import { useApp } from '../context/AppContext';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { dbService } from '../services/db';
 
-type AdminTab = 'events' | 'members' | 'broadcast' | 'security';
+type AdminTab = 'events' | 'members' | 'broadcast' | 'security' | 'scanner';
 
 export function AdminPage() {
   const { events, registrations, users, broadcastLogs, refreshAll } = useApp();
@@ -45,7 +46,7 @@ export function AdminPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1440px] lg:px-14 px-4 py-10 sm:px-6 lg:px-8">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
@@ -93,6 +94,11 @@ export function AdminPage() {
                       id: 'security' as const,
                       label: 'Registrations, Inbox & SOC Audit',
                       icon: Ticket,
+                    },
+                    {
+                      id: 'scanner' as const,
+                      label: 'QR Pass & Titan ID Scanner',
+                      icon: ShieldCheck,
                     },
                   ].map((item) => {
                     const Icon = item.icon;
@@ -233,6 +239,19 @@ export function AdminPage() {
           <Ticket className="h-4 w-4" />
           Registrations, Inbox &amp; Audit
         </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('scanner')}
+          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition ${
+            activeTab === 'scanner'
+              ? 'bg-[#7C3AED] text-white'
+              : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+          }`}
+        >
+          <ShieldCheck className="h-4 w-4" />
+          QR Pass Scanner
+        </button>
       </div>
 
       <div className="mt-6">
@@ -240,6 +259,7 @@ export function AdminPage() {
         {activeTab === 'members' && <MemberManagerTab />}
         {activeTab === 'broadcast' && <BroadcastTab />}
         {activeTab === 'security' && <SecurityAuditTab />}
+        {activeTab === 'scanner' && <AdminQrScannerPanel />}
       </div>
     </div>
   );
