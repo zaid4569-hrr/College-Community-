@@ -33,6 +33,23 @@ export function sanitizeStrictInput(input: string): string {
     .trim();
 }
 
+/**
+ * Canonicalizes email addresses to prevent Unicode homoglyph / compatibility
+ * encoding bypasses (NFKC normalization + invisible char stripping + ASCII check).
+ */
+export function canonicalizeEmail(raw: string): string {
+  const normalized = raw
+    .normalize('NFKC')
+    .replace(/[\u0000-\u001F\u007F\u200B-\u200D\uFEFF]/g, '')
+    .trim()
+    .toLowerCase();
+
+  if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(normalized)) {
+    throw new Error('Enter a valid standard ASCII email address.');
+  }
+  return normalized;
+}
+
 export function sanitizeUrl(url: string): string {
   const trimmed = url.trim();
   if (!trimmed) return '';

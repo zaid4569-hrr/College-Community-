@@ -7,7 +7,7 @@ export function PrivacyPage() {
       <div className="rounded-3xl border border-slate-200 bg-white/90 p-8 shadow-xs backdrop-blur-xl">
         <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-[#7C3AED]">
           <ShieldCheck className="h-4 w-4" />
-          Privacy &amp; Security Policy · SRPCE
+          Privacy &amp; DPDP Compliance · SRPCE
         </div>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0F172A]">
           Innovative Titans Privacy Policy
@@ -19,39 +19,54 @@ export function PrivacyPage() {
         <div className="mt-6 space-y-5 text-sm leading-relaxed text-slate-600">
           <section>
             <h2 className="text-base font-extrabold text-[#0F172A]">
-              1. Information We Collect
+              1. Personal Data Collected &amp; Purpose
             </h2>
             <p className="mt-1">
-              When you sign up or register for SRPCE campus hackathons and workshops, we collect
-              your full name, email address, +91 mobile number, academic branch, year, and
-              optional team member details solely for event coordination, digital QR passes,
-              and certificates.
+              We collect your full name, email address, +91 mobile number, academic branch,
+              year, and event team details solely for SRPCE event check-in, QR passes,
+              certificates, and community updates. Under India&apos;s Digital Personal Data
+              Protection Act, 2023 (DPDP Act), users under 18 require parent/guardian consent.
             </p>
           </section>
 
           <section>
             <h2 className="text-base font-extrabold text-[#0F172A]">
-              2. Authentication &amp; Data Protection
+              2. Fonts, Analytics &amp; Third-Party Processors
             </h2>
             <p className="mt-1">
-              User authentication is protected by Firebase Authentication (including Google OAuth
-              and email verification), while member profiles and event passes are stored in
-              Supabase Postgres with strict input sanitization against XSS and SQL injection,
-              CSRF session tokens, and client/server rate limiting.
+              All UI fonts are self-hosted (no external Google Fonts IP requests). Firebase
+              Authentication handles login and password hashing (salted scrypt), Supabase
+              Postgres stores community profiles and registrations, and Vercel hosts the web
+              app. Optional Firebase Analytics runs only if you click &quot;Accept Analytics&quot;
+              (no session replay tools are used).
             </p>
           </section>
 
           <section>
             <h2 className="text-base font-extrabold text-[#0F172A]">
-              3. Campus Communications &amp; Your Rights
+              3. Retention, Your Rights &amp; Email Unsubscribe
             </h2>
             <p className="mt-1">
-              We never sell or share student data with third-party advertisers. You can edit your
-              profile anytime from your Dashboard or request account removal via the{' '}
+              Account data is retained while your SRPCE student profile is active. From{' '}
+              <Link to="/dashboard?tab=profile" className="font-bold text-[#7C3AED] hover:underline">
+                My Dashboard
+              </Link>
+              , you can edit your profile, export your data as JSON, or unsubscribe from
+              broadcast emails at any time.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-base font-extrabold text-[#0F172A]">
+              4. Grievance Officer (DPDP Act)
+            </h2>
+            <p className="mt-1">
+              For data deletion requests or privacy concerns, contact our Campus Grievance
+              Desk at <strong>innovativetitans@srpce.ac.in</strong> or via{' '}
               <Link to="/contact" className="font-bold text-[#7C3AED] hover:underline">
                 Contact Us
-              </Link>{' '}
-              page.
+              </Link>
+              .
             </p>
           </section>
         </div>

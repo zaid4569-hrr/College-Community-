@@ -20,7 +20,11 @@ import {
 import { MembershipCheckoutModal } from '../components/MembershipCheckoutModal';
 import { QrCodeCanvas } from '../components/QrCodeCanvas';
 import { useApp } from '../context/AppContext';
-import { downloadRuleBookPdf, RULEBOOK_SECTIONS } from '../lib/rulebookPdf';
+import {
+  downloadEventRuleBookPdf,
+  downloadRuleBookPdf,
+  RULEBOOK_SECTIONS,
+} from '../lib/rulebookPdf';
 import { getCsrfToken, sanitizeStrictInput } from '../lib/security';
 import { dbService } from '../services/db';
 import type { CampusEvent, EventRegistration } from '../types';
@@ -55,7 +59,7 @@ export function DashboardPage() {
   const [branch, setBranch] = useState(user?.branch || BRANCHES[0]);
   const [year, setYear] = useState(user?.year || YEARS[1]);
   const [phone, setPhone] = useState(user?.phone || '');
-  const [enrollmentNo, setEnrollmentNo] = useState(user?.enrollmentNo || '');
+  const [emailOptOut, setEmailOptOut] = useState(Boolean(user?.emailOptOut));
   const [profileSaved, setProfileSaved] = useState('');
 
   useEffect(() => {
@@ -70,7 +74,7 @@ export function DashboardPage() {
       setBranch(user.branch);
       setYear(user.year);
       setPhone(user.phone);
-      setEnrollmentNo(user.enrollmentNo);
+      setEmailOptOut(Boolean(user.emailOptOut));
     }
   }, [user]);
 
@@ -92,11 +96,28 @@ export function DashboardPage() {
       branch: sanitizeStrictInput(branch) || user.branch,
       year: sanitizeStrictInput(year) || user.year,
       phone: sanitizeStrictInput(phone) || user.phone,
-      enrollmentNo: sanitizeStrictInput(enrollmentNo).toUpperCase() || user.enrollmentNo,
+      emailOptOut,
     };
     dbService.upsertUser(updated, getCsrfToken());
     refreshAll();
-    setProfileSaved('Profile updated successfully.');
+    setProfileSaved('Profile & communication preferences updated successfully.');
+  };
+
+  const handleExportData = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      profile: user,
+      registrations: myRegs,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `innovative-titans-${user.titanId}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -300,14 +321,24 @@ export function DashboardPage() {
                           </p>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => setSelectedPass({ reg, event: evt })}
-                          className="btn-animated inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#7C3AED] px-4 py-2 text-xs font-bold text-white hover:bg-[#6D28D9]"
-                        >
-                          <Ticket className="h-3.5 w-3.5 text-[#A3E635]" />
-                          QR Pass &amp; Receipt
-                        </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => downloadEventRuleBookPdf(evt)}
+                            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#7C3AED]/30 bg-purple-50/70 px-3.5 py-2 text-xs font-bold text-[#7C3AED] transition hover:bg-[#7C3AED]/15 dark:bg-white/10 dark:text-[#C4B5FD]"
+                          >
+                            <BookOpen className="h-3.5 w-3.5" />
+                            Rule Book (.pdf)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedPass({ reg, event: evt })}
+                            className="btn-animated inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#7C3AED] px-4 py-2 text-xs font-bold text-white hover:bg-[#6D28D9]"
+                          >
+                            <Ticket className="h-3.5 w-3.5 text-[#A3E635]" />
+                            QR Pass &amp; Receipt
+                          </button>
+                        </div>
                       </div>
                     );
                   })}
@@ -395,24 +426,40 @@ export function DashboardPage() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Enrollment / Roll No. (Optional)
+              <label className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs font-semibold text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={emailOptOut}
+                  onChange={(e) => setEmailOptOut(e.target.checked)}
+                  className="h-4 w-4 rounded accent-[#7C3AED]"
+                />
+                <span>
+                  Unsubscribe from community broadcast emails (you will still receive critical QR pass receipts).
+                </span>
               </label>
-              <input
-                type="text"
-                value={enrollmentNo}
-                onChange={(e) => setEnrollmentNo(e.target.value)}
-                className="input-animated w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-[#0F172A] focus:border-[#7C3AED] focus:outline-none"
-              />
             </div>
 
-            <div className="sm:col-span-2">
+            <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
               <button
                 type="submit"
                 className="btn-animated rounded-full bg-[#7C3AED] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#6D28D9]"
               >
                 Save Profile Changes
               </button>
+              <button
+                type="button"
+                onClick={handleExportData}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-xs font-bold text-[#0F172A] hover:border-[#7C3AED]"
+              >
+                <Download className="h-3.5 w-3.5 text-[#7C3AED]" />
+                Export My Data (.json)
+              </button>
+              <Link
+                to="/contact"
+                className="text-xs font-bold text-red-600 hover:underline"
+              >
+                Request Account Deletion →
+              </Link>
             </div>
           </form>
         </div>
@@ -502,42 +549,90 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* TAB 4: RULE BOOK (.PDF) */}
+      {/* TAB 4: RULE BOOK (.PDF) — Specific to Registered Events */}
       {activeTab === 'rulebook' && (
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
-            <div>
-              <h2 className="text-lg font-extrabold text-[#0F172A]">
-                Official Rule Book &amp; Code of Conduct
-              </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                Download the complete SRPCE Innovative Titans guidelines as a PDF document.
-              </p>
+        <div className="mt-6 space-y-6">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <h2 className="text-lg font-extrabold text-[#0F172A]">
+                  My Event Rule Books (.pdf)
+                </h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  Only rulebooks for your registered events are unlocked here.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={downloadRuleBookPdf}
+                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-[#0F172A] hover:border-[#7C3AED]"
+              >
+                <Download className="h-3.5 w-3.5 text-[#7C3AED]" />
+                General Code of Conduct (.pdf)
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={downloadRuleBookPdf}
-              className="btn-animated inline-flex items-center gap-2 rounded-full bg-[#7C3AED] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#6D28D9]"
-            >
-              <Download className="h-4 w-4 text-[#A3E635]" />
-              Download Rule Book (.pdf)
-            </button>
+
+            {myRegs.length === 0 ? (
+              <div className="py-10 text-center text-xs text-slate-500">
+                Register for an event to unlock its official rulebook PDF.
+              </div>
+            ) : (
+              <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                {myRegs.map((reg) => {
+                  const evt = events.find((e) => e.id === reg.eventId);
+                  if (!evt) return null;
+                  return (
+                    <div
+                      key={reg.id}
+                      className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
+                    >
+                      <div>
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7C3AED]">
+                          {evt.category}
+                        </span>
+                        <h3 className="mt-1 text-sm font-extrabold text-[#0F172A]">
+                          {evt.title}
+                        </h3>
+                        <ul className="mt-2 space-y-1 text-xs text-slate-600">
+                          {evt.rules.slice(0, 3).map((r) => (
+                            <li key={r}>• {r}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => downloadEventRuleBookPdf(evt)}
+                        className="btn-animated mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-[#7C3AED] px-4 py-2 text-xs font-bold text-white"
+                      >
+                        <Download className="h-3.5 w-3.5 text-[#A3E635]" />
+                        Download {evt.category} Rule Book (.pdf)
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-            {RULEBOOK_SECTIONS.map((sec) => (
-              <div
-                key={sec.title}
-                className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
-              >
-                <h3 className="text-sm font-extrabold text-[#7C3AED]">{sec.title}</h3>
-                <ul className="mt-2 space-y-1.5 text-xs text-slate-600">
-                  {sec.points.map((p) => (
-                    <li key={p}>• {p}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+            <h3 className="text-sm font-extrabold text-[#0F172A]">
+              Community Guidelines Summary
+            </h3>
+            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+              {RULEBOOK_SECTIONS.map((sec) => (
+                <div
+                  key={sec.title}
+                  className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
+                >
+                  <h4 className="text-sm font-extrabold text-[#7C3AED]">{sec.title}</h4>
+                  <ul className="mt-2 space-y-1.5 text-xs text-slate-600">
+                    {sec.points.map((p) => (
+                      <li key={p}>• {p}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}

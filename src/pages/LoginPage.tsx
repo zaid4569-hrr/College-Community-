@@ -47,6 +47,7 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [phoneDigits, setPhoneDigits] = useState('');
+  const [dpdpAccepted, setDpdpAccepted] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -97,6 +98,10 @@ export function LoginPage() {
         await signIn(parsed.data.email, parsed.data.password);
         navigate('/dashboard');
       } else {
+        if (!dpdpAccepted) {
+          setError('Please confirm age/parental consent and accept the Privacy Policy & Terms.');
+          return;
+        }
         const formattedPhone = `+91${phoneDigits}`;
         const parsed = signUpSchema.safeParse({
           fullName,
@@ -167,7 +172,13 @@ export function LoginPage() {
         <div className="rounded-3xl border border-white/80 bg-white/85 p-5 shadow-2xl backdrop-blur-2xl sm:p-6 dark:border-white/15 dark:bg-[#0D1322]/88">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-3">
-              <BrandLogo variant="auto" compact />
+              <Link
+                to="/"
+                aria-label="Go to Innovative Titans Home"
+                className="rounded-lg transition hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED]"
+              >
+                <BrandLogo variant="auto" compact />
+              </Link>
               <div>
                 <h1 className="text-lg font-extrabold tracking-tight text-[#0F172A] dark:text-white sm:text-xl">
                   {mode === 'signin' ? 'Sign in to your account' : 'Create your Titan account'}
@@ -186,7 +197,7 @@ export function LoginPage() {
             </span>
           </div>
 
-          {/* Upper Mode Toggle with Lime Background */}
+          {/* Upper Mode Toggle: Lime in Light mode, Purple in Dark mode */}
           <div className="mt-4 grid grid-cols-2 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-white/10 dark:bg-white/5">
             <button
               type="button"
@@ -197,7 +208,7 @@ export function LoginPage() {
               }}
               className={`rounded-lg py-2 text-xs font-extrabold transition ${
                 mode === 'signin'
-                  ? 'bg-[#A3E635] text-[#0F172A] shadow-sm'
+                  ? 'bg-[#A3E635] text-[#0F172A] shadow-sm dark:bg-[#7C3AED] dark:text-white'
                   : 'text-slate-600 hover:text-[#0F172A] dark:text-slate-300 dark:hover:text-white'
               }`}
             >
@@ -212,7 +223,7 @@ export function LoginPage() {
               }}
               className={`rounded-lg py-2 text-xs font-extrabold transition ${
                 mode === 'signup'
-                  ? 'bg-[#A3E635] text-[#0F172A] shadow-sm'
+                  ? 'bg-[#A3E635] text-[#0F172A] shadow-sm dark:bg-[#7C3AED] dark:text-white'
                   : 'text-slate-600 hover:text-[#0F172A] dark:text-slate-300 dark:hover:text-white'
               }`}
             >
@@ -531,6 +542,30 @@ export function LoginPage() {
                   </li>
                 </ul>
               </div>
+            )}
+
+            {mode === 'signup' && (
+              <label className="flex items-start gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 text-[11px] text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={dpdpAccepted}
+                  onChange={(e) => setDpdpAccepted(e.target.checked)}
+                  className="mt-0.5 h-3.5 w-3.5 rounded accent-[#7C3AED]"
+                  required
+                />
+                <span>
+                  I confirm I am <strong>18+</strong> (or have parent/guardian consent under
+                  India&apos;s DPDP Act 2023) and agree to the{' '}
+                  <Link to="/privacy" className="font-bold text-[#7C3AED] hover:underline dark:text-[#A3E635]">
+                    Privacy Policy
+                  </Link>{' '}
+                  and{' '}
+                  <Link to="/terms" className="font-bold text-[#7C3AED] hover:underline dark:text-[#A3E635]">
+                    Terms
+                  </Link>
+                  .
+                </span>
+              </label>
             )}
 
             <button

@@ -2,6 +2,8 @@ import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
 import { getAnalytics, isSupported } from 'firebase/analytics';
 
+export const ANALYTICS_CONSENT_KEY = 'it_consent_analytics_v1';
+
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY as string | undefined,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined,
@@ -22,18 +24,32 @@ export const isFirebaseConfigured = Boolean(
 
 let firebaseApp: FirebaseApp | null = null;
 let firebaseAuth: Auth | null = null;
+let analyticsInitialized = false;
+
+export function enableAnalyticsIfConsented(): void {
+  if (
+    analyticsInitialized ||
+    typeof window === 'undefined' ||
+    !firebaseApp ||
+    !firebaseConfig.measurementId
+  ) {
+    return;
+  }
+  if (localStorage.getItem(ANALYTICS_CONSENT_KEY) !== 'granted') {
+    return;
+  }
+  analyticsInitialized = true;
+  void isSupported().then((supported) => {
+    if (supported && firebaseApp) {
+      getAnalytics(firebaseApp);
+    }
+  });
+}
 
 if (isFirebaseConfigured) {
   firebaseApp = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
   firebaseAuth = getAuth(firebaseApp);
-
-  if (typeof window !== 'undefined' && firebaseConfig.measurementId) {
-    void isSupported().then((supported) => {
-      if (supported && firebaseApp) {
-        getAnalytics(firebaseApp);
-      }
-    });
-  }
+  enableAnalyticsIfConsented();
 }
 
 export { firebaseApp, firebaseAuth };

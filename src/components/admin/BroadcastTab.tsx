@@ -42,26 +42,38 @@ export function BroadcastTab() {
   const [error, setError] = useState('');
   const [sentBanner, setSentBanner] = useState('');
 
+  const subscribedUsers = useMemo(
+    () => users.filter((u) => !u.emailOptOut),
+    [users]
+  );
+
   const recipientEmails = useMemo(() => {
     if (audience === 'all') {
-      return Array.from(new Set(users.map((u) => u.email)));
+      return Array.from(new Set(subscribedUsers.map((u) => u.email)));
     }
     if (audience === 'pro') {
       return Array.from(
-        new Set(users.filter((u) => u.membershipTier === 'pro').map((u) => u.email))
+        new Set(subscribedUsers.filter((u) => u.membershipTier === 'pro').map((u) => u.email))
       );
     }
     if (audience === 'selected') {
       return Array.from(new Set(selectedUserEmails));
     }
+    const optedOutSet = new Set(
+      users.filter((u) => u.emailOptOut).map((u) => u.email.toLowerCase())
+    );
     return Array.from(
       new Set(
         registrations
-          .filter((r) => r.eventId === selectedEventId)
+          .filter(
+            (r) =>
+              r.eventId === selectedEventId &&
+              !optedOutSet.has(r.userEmail.toLowerCase())
+          )
           .map((r) => r.userEmail)
       )
     );
-  }, [audience, selectedEventId, selectedUserEmails, users, registrations]);
+  }, [audience, selectedEventId, selectedUserEmails, subscribedUsers, users, registrations]);
 
   const toggleUserEmail = (email: string) => {
     setSelectedUserEmails((prev) =>

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import jsQR from 'jsqr';
 import { Camera, CheckCircle2, QrCode, Search, ShieldAlert, StopCircle } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { detectSqlInjection, sanitizeStrictInput } from '../../lib/security';
@@ -15,161 +16,188 @@ export function AdminQrScannerPanel() {
   const [queryInput, setQueryInput] = useState('');
   const [result, setResult] = useState<VerificationResult | null>(null);
   const [cameraActive, setCameraActive] = useState(false);
+  const [requestingPermission, setRequestingPermission] = useState(false);
   const [cameraError, setCameraError] = useState('');
   const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const rafRef = useRef<number>(0);
 
-  const stopCamera = () => {
+  const stopCamera = useCallback(() => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
     }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
     setCameraActive(false);
-  };
+  }, []);
 
   useEffect(() => {
     return () => stopCamera();
-  }, []);
+  }, [stopCamera]);
 
-  const verifyPayload = (raw: string) => {
-    if (detectSqlInjection(raw)) {
-      setResult({
-        valid: false,
-        type: 'UNKNOWN',
-        headline: 'Blocked: Suspicious SQLi Payload Detected',
-        details: ['Input rejected by security sanitizer.'],
-      });
-      return;
-    }
+  const verifyPayload = useCallback(
+    (raw: string) => {
+      if (detectSqlInjection(raw)) {
+        setResult({
+          valid: false,
+          type: 'UNKNOWN',
+          headline: 'Blocked: Suspicious SQLi Payload Detected',
+          details: ['Input rejected by security sanitizer.'],
+        });
+        return;
+      }
 
-    const clean = sanitizeStrictInput(raw);
-    if (!clean) return;
+      const clean = sanitizeStrictInput(raw);
+      if (!clean) return;
 
-    // 1. Check Event Pass QR format: PASS:REG-CODE|eventId|titanId|email
-    if (clean.startsWith('PASS:')) {
-      const parts = clean.replace('PASS:', '').split('|');
-      const regCode = parts[0]?.trim();
-      const reg = registrations.find(
-        (r) => r.registrationCode.toLowerCase() === regCode.toLowerCase()
+      if (clean.startsWith('PASS:')) {
+        const parts = clean.replace('PASS:', '').split('|');
+        const regCode = parts[0]?.trim() || '';
+        const reg = registrations.find(
+          (r) => r.registrationCode.toLowerCase() === regCode.toLowerCase()
+        );
+        if (reg) {
+          const evt = events.find((e) => e.id === reg.eventId);
+          setResult({
+            valid: true,
+            type: 'EVENT_PASS',
+            headline: `LEGIT EVENT PASS · ${reg.registrationCode}`,
+            details: [
+              `Participant: ${reg.userName} (${reg.userEmail})`,
+              `Event: ${evt?.title || reg.eventId}`,
+              `Team: ${reg.teamName || 'Solo'} (${reg.teamMembers.join(', ') || reg.userName})`,
+              `Status: ${reg.status}`,
+            ],
+          });
+          return;
+        }
+      }
+
+      const titanCode = clean.startsWith('TITAN:')
+        ? clean.replace('TITAN:', '').split('|')[0]?.trim() || ''
+        : clean;
+
+      const matchedUser = users.find(
+        (u) =>
+          u.titanId.toLowerCase() === titanCode.toLowerCase() ||
+          u.email.toLowerCase() === titanCode.toLowerCase()
       );
-      if (reg) {
-        const evt = events.find((e) => e.id === reg.eventId);
+      if (matchedUser) {
         setResult({
           valid: true,
-          type: 'EVENT_PASS',
-          headline: `LEGIT EVENT PASS · ${reg.registrationCode}`,
+          type: 'TITAN_ID',
+          headline: `LEGIT TITAN MEMBER · ${matchedUser.titanId}`,
           details: [
-            `Participant: ${reg.userName} (${reg.userEmail})`,
-            `Event: ${evt?.title || reg.eventId}`,
-            `Team: ${reg.teamName || 'Solo'} (${reg.teamMembers.join(', ') || reg.userName})`,
-            `Status: ${reg.status}`,
+            `Name: ${matchedUser.fullName} (${matchedUser.email})`,
+            `Tier: ${matchedUser.membershipTier.toUpperCase()}`,
+            `Branch & Year: ${matchedUser.year} · ${matchedUser.branch}`,
           ],
         });
         return;
       }
-    }
 
-    // 2. Check Titan Member ID QR format: TITAN:IT-SRPCE-2026-XXXX|email|tier
-    const titanCode = clean.startsWith('TITAN:')
-      ? clean.replace('TITAN:', '').split('|')[0]?.trim()
-      : clean;
-
-    const matchedUser = users.find(
-      (u) =>
-        u.titanId.toLowerCase() === titanCode.toLowerCase() ||
-        u.email.toLowerCase() === titanCode.toLowerCase()
-    );
-    if (matchedUser) {
-      setResult({
-        valid: true,
-        type: 'TITAN_ID',
-        headline: `LEGIT TITAN MEMBER · ${matchedUser.titanId}`,
-        details: [
-          `Name: ${matchedUser.fullName} (${matchedUser.email})`,
-          `Tier: ${matchedUser.membershipTier.toUpperCase()}`,
-          `Branch & Year: ${matchedUser.year} · ${matchedUser.branch}`,
-        ],
-      });
-      return;
-    }
-
-    const matchedReg = registrations.find(
-      (r) => r.registrationCode.toLowerCase() === clean.toLowerCase()
-    );
-    if (matchedReg) {
-      const evt = events.find((e) => e.id === matchedReg.eventId);
-      setResult({
-        valid: true,
-        type: 'EVENT_PASS',
-        headline: `LEGIT EVENT PASS · ${matchedReg.registrationCode}`,
-        details: [
-          `Participant: ${matchedReg.userName} (${matchedReg.userEmail})`,
-          `Event: ${evt?.title || matchedReg.eventId}`,
-          `Status: ${matchedReg.status}`,
-        ],
-      });
-      return;
-    }
-
-    setResult({
-      valid: false,
-      type: 'UNKNOWN',
-      headline: 'INVALID / UNVERIFIED PASS',
-      details: [`No matching Titan ID or Event Registration found for "${clean}".`],
-    });
-  };
-
-  const startCameraScan = async () => {
-    setCameraError('');
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
-      });
-      streamRef.current = stream;
-      setCameraActive(true);
-
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-
-      const BarcodeDetectorCtor = (
-        window as unknown as {
-          BarcodeDetector?: new (opts: { formats: string[] }) => {
-            detect: (el: HTMLVideoElement) => Promise<Array<{ rawValue: string }>>;
-          };
-        }
-      ).BarcodeDetector;
-
-      if (!BarcodeDetectorCtor) {
-        setCameraError(
-          'Live camera opened, but this browser lacks BarcodeDetector. Paste the QR code text below to verify.'
-        );
+      const matchedReg = registrations.find(
+        (r) => r.registrationCode.toLowerCase() === clean.toLowerCase()
+      );
+      if (matchedReg) {
+        const evt = events.find((e) => e.id === matchedReg.eventId);
+        setResult({
+          valid: true,
+          type: 'EVENT_PASS',
+          headline: `LEGIT EVENT PASS · ${matchedReg.registrationCode}`,
+          details: [
+            `Participant: ${matchedReg.userName} (${matchedReg.userEmail})`,
+            `Event: ${evt?.title || matchedReg.eventId}`,
+            `Status: ${matchedReg.status}`,
+          ],
+        });
         return;
       }
 
-      const detector = new BarcodeDetectorCtor({ formats: ['qr_code'] });
-      const scanLoop = async () => {
-        if (!streamRef.current || !videoRef.current) return;
-        try {
-          const codes = await detector.detect(videoRef.current);
-          if (codes.length > 0 && codes[0].rawValue) {
-            setQueryInput(codes[0].rawValue);
-            verifyPayload(codes[0].rawValue);
+      setResult({
+        valid: false,
+        type: 'UNKNOWN',
+        headline: 'INVALID / UNVERIFIED PASS',
+        details: [`No matching Titan ID or Event Registration found for "${clean}".`],
+      });
+    },
+    [events, registrations, users]
+  );
+
+  // Attach MediaStream & start jsQR decode loop once <video> is mounted
+  useEffect(() => {
+    if (!cameraActive || !streamRef.current || !videoRef.current) return;
+
+    const video = videoRef.current;
+    video.srcObject = streamRef.current;
+    void video.play().catch(() => {
+      setCameraError('Could not start video preview. Check browser autoplay/camera settings.');
+    });
+
+    const scanFrame = () => {
+      if (!streamRef.current || !videoRef.current || !canvasRef.current) return;
+      const v = videoRef.current;
+      if (v.readyState === v.HAVE_ENOUGH_DATA && v.videoWidth > 0) {
+        const canvas = canvasRef.current;
+        canvas.width = v.videoWidth;
+        canvas.height = v.videoHeight;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (ctx) {
+          ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const decoded = jsQR(imageData.data, imageData.width, imageData.height, {
+            inversionAttempts: 'dontInvert',
+          });
+          if (decoded?.data) {
+            setQueryInput(decoded.data);
+            verifyPayload(decoded.data);
             stopCamera();
             return;
           }
-        } catch {
-          // Ignore single frame decode errors
         }
-        if (streamRef.current) {
-          requestAnimationFrame(scanLoop);
-        }
-      };
-      requestAnimationFrame(scanLoop);
-    } catch {
-      setCameraError('Camera access denied or unavailable. Use manual verification below.');
+      }
+      rafRef.current = requestAnimationFrame(scanFrame);
+    };
+
+    rafRef.current = requestAnimationFrame(scanFrame);
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [cameraActive, stopCamera, verifyPayload]);
+
+  const startCameraScan = async () => {
+    setCameraError('');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraError(
+        'Camera API unavailable (requires HTTPS or localhost). Use manual verification below.'
+      );
+      return;
+    }
+
+    setRequestingPermission(true);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setCameraActive(true);
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.name === 'NotAllowedError'
+          ? 'Camera permission was denied. Allow camera access in your browser site settings and retry.'
+          : 'Could not access camera. Ensure no other app is using it or use manual verification below.';
+      setCameraError(msg);
       stopCamera();
+    } finally {
+      setRequestingPermission(false);
     }
   };
 
@@ -189,11 +217,12 @@ export function AdminQrScannerPanel() {
         {!cameraActive ? (
           <button
             type="button"
+            disabled={requestingPermission}
             onClick={startCameraScan}
-            className="btn-animated inline-flex items-center gap-2 rounded-full bg-[#7C3AED] px-4 py-2 text-xs font-bold text-white"
+            className="btn-animated inline-flex items-center gap-2 rounded-full bg-[#7C3AED] px-4 py-2 text-xs font-bold text-white disabled:opacity-60"
           >
             <Camera className="h-4 w-4 text-[#A3E635]" />
-            Start Camera Scanner
+            {requestingPermission ? 'Requesting Camera...' : 'Start Camera Scanner'}
           </button>
         ) : (
           <button
@@ -214,13 +243,17 @@ export function AdminQrScannerPanel() {
       )}
 
       {cameraActive && (
-        <div className="mt-4 overflow-hidden rounded-2xl border border-[#7C3AED]/30 bg-black">
+        <div className="relative mt-4 overflow-hidden rounded-2xl border-2 border-[#7C3AED]/40 bg-black">
           <video
             ref={videoRef}
-            className="mx-auto max-h-64 w-full object-cover"
+            className="mx-auto max-h-72 w-full object-cover"
             playsInline
             muted
           />
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div className="h-40 w-40 rounded-2xl border-2 border-[#A3E635] shadow-[0_0_25px_rgba(163,230,53,0.4)]" />
+          </div>
+          <canvas ref={canvasRef} className="hidden" />
         </div>
       )}
 

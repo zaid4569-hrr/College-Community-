@@ -66,23 +66,30 @@ export function GravityStarsBackground() {
 
     const stars: Star[] = Array.from({ length: baseCount }, createAmbientStar);
     const burstStars: Star[] = [];
+    let lastBurstAt = 0;
 
     const spawnBurst = (cx: number, cy: number) => {
+      const now = performance.now();
+      // Throttle simultaneous / rapid multi-touch bursts
+      if (now - lastBurstAt < 140) return;
+      lastBurstAt = now;
+
       const palette = getPalette();
-      const count = isMobile ? 12 : 18;
+      const count = isMobile ? 5 : 8;
       for (let i = 0; i < count; i++) {
+        if (burstStars.length >= 28) burstStars.shift();
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-        const speed = Math.random() * 3.0 + 1.1;
+        const speed = Math.random() * 2.2 + 0.85;
         burstStars.push({
           x: cx,
           y: cy,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          size: Math.random() * 3.4 + 2.2,
-          alpha: 1,
+          size: Math.random() * 1.6 + 1.5,
+          alpha: 0.62,
           color: palette[Math.floor(Math.random() * palette.length)],
           life: 0,
-          maxLife: 48 + Math.random() * 24,
+          maxLife: 38 + Math.random() * 16,
           twinkle: Math.random() * Math.PI * 2,
         });
       }

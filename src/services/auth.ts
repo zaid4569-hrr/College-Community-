@@ -10,6 +10,7 @@ import {
 } from 'firebase/auth';
 import { firebaseAuth } from '../lib/firebase';
 import {
+  canonicalizeEmail,
   checkRateLimit,
   clearRateLimit,
   recordRateLimitAttempt,
@@ -110,7 +111,7 @@ export const authService = {
       );
     }
 
-    const normalizedEmail = sanitizeText(email).toLowerCase();
+    const normalizedEmail = canonicalizeEmail(email);
 
     if (firebaseAuth) {
       try {
@@ -240,9 +241,10 @@ export const authService = {
     if (!firebaseAuth) {
       throw new Error('Firebase Auth is not configured.');
     }
+    const normalizedEmail = canonicalizeEmail(email);
     const cred = await signInWithEmailAndPassword(
       firebaseAuth,
-      sanitizeText(email).toLowerCase(),
+      normalizedEmail,
       password
     );
     if (cred.user.emailVerified) {
@@ -252,7 +254,7 @@ export const authService = {
     await firebaseSignOut(firebaseAuth);
     dbService.addAuditLog({
       action: 'VERIFICATION_EMAIL_RESENT',
-      actor: sanitizeText(email).toLowerCase(),
+      actor: normalizedEmail,
       details: 'Resent Firebase email verification link',
       severity: 'info',
     });
@@ -361,7 +363,7 @@ export const authService = {
       );
     }
 
-    const normalizedEmail = sanitizeText(payload.email).toLowerCase();
+    const normalizedEmail = canonicalizeEmail(payload.email);
     let uid = `usr_${Date.now()}`;
     let needsEmailVerify = false;
 
@@ -413,6 +415,8 @@ export const authService = {
       avatarUrl: `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(
         payload.fullName
       )}&backgroundColor=a3e635,7c3aed&textColor=0f172a`,
+      emailOptOut: false,
+      dpdpConsentAt: new Date().toISOString(),
       createdAt: new Date().toISOString(),
     };
 
@@ -462,10 +466,7 @@ export const authService = {
   },
 
   async sendPasswordReset(emailRaw: string): Promise<string> {
-    const normalizedEmail = sanitizeText(emailRaw).toLowerCase();
-    if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      throw new Error('Enter your valid registered email address first.');
-    }
+    const normalizedEmail = canonicalizeEmail(emailRaw);
 
     const rateCheck = checkRateLimit(`reset:${normalizedEmail}`, 3, 60_000, 30_000);
     if (!rateCheck.allowed) {

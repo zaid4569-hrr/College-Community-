@@ -14,6 +14,8 @@ export interface User {
   enrollmentNo: string;
   phone: string;
   avatarUrl: string;
+  emailOptOut?: boolean;
+  dpdpConsentAt?: string;
   createdAt: string;
 }
 

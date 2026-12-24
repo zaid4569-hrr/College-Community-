@@ -16,7 +16,9 @@ export function Footer() {
         <div className="mx-auto max-w-[1440px] lg:px-14 px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <div>
-              <BrandLogo variant="auto" />
+              <Link to="/" aria-label="Go to Innovative Titans Home" className="inline-block">
+                <BrandLogo variant="auto" />
+              </Link>
               <p className="mt-3 max-w-sm text-sm text-slate-600 dark:text-slate-400">
                 Official student tech &amp; innovation community of Smt. Radhikatai Pandav
                 College of Engineering (srpce.ac.in), Nagpur.
@@ -75,6 +77,11 @@ export function Footer() {
                   <li>
                     <Link to="/privacy" className="hover:text-[#7C3AED] dark:hover:text-[#A78BFA]">
                       Privacy Policy
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/terms" className="hover:text-[#7C3AED] dark:hover:text-[#A78BFA]">
+                      Terms &amp; Conditions
                     </Link>
                   </li>
                 </ul>

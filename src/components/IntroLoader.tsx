@@ -20,7 +20,7 @@ export function IntroLoader() {
     const timer = setTimeout(() => {
       sessionStorage.setItem(INTRO_SEEN_KEY, '1');
       setVisible(false);
-    }, 1500);
+    }, 4000);
     return () => clearTimeout(timer);
   }, [visible]);
 
@@ -115,12 +115,12 @@ export function IntroLoader() {
             </div>
           </div>
 
-          {/* Energy Scanline Bar */}
+          {/* Energy Scanline Bar (4s) */}
           <div className="mt-6 h-1 w-48 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
             <motion.div
               initial={{ x: '-100%' }}
               animate={{ x: '0%' }}
-              transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+              transition={{ duration: 3.6, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
               className="h-full w-full rounded-full bg-gradient-to-r from-[#7C3AED] via-[#A3E635] to-[#7C3AED]"
             />
           </div>

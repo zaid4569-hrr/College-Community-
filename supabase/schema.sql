@@ -1,7 +1,6 @@
 -- ============================================================================
 -- Innovative Titans (SRPCE · srpce.ac.in) — Supabase PostgreSQL Schema & RLS
--- Configured for Firebase Authentication + Supabase Data API (`sb_publishable_...` / `anon`)
--- Super-Admin: kingzaid4569@gmail.com
+-- Configured for Firebase Authentication + Supabase Data API
 -- ============================================================================
 
 -- 1. Users / Community Profiles Table
@@ -17,28 +16,11 @@ create table if not exists public.users (
   enrollment_no text not null,
   phone text not null,
   avatar_url text not null,
+  email_opt_out boolean not null default false,
   created_at timestamptz not null default now()
 );
 
 alter table public.users enable row level security;
-
-insert into public.users (
-  id, full_name, email, role, membership_tier, titan_id,
-  branch, year, enrollment_no, phone, avatar_url
-) values (
-  'usr_super_zaid',
-  'Zaid Khan',
-  'kingzaid4569@gmail.com',
-  'admin',
-  'pro',
-  'IT-SRPCE-2026-0001',
-  'Computer Science & Engineering',
-  '4th Year',
-  'SRPCE23CSE001',
-  '9823011223',
-  'https://api.dicebear.com/9.x/initials/svg?seed=Zaid%20Khan&backgroundColor=a3e635,7c3aed&textColor=0f172a'
-)
-on conflict (email) do update set role = 'admin', membership_tier = 'pro';
 
 drop policy if exists "Allow read users" on public.users;
 create policy "Allow read users"

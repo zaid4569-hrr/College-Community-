@@ -78,13 +78,20 @@ export function LandingPage() {
         <FrameGlassArcs position="top-hero" />
         <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-8 sm:py-16 lg:px-16">
           <div className="mx-auto max-w-5xl text-center">
-            <div className="gsap-hero-item inline-flex items-center gap-2.5 rounded-full border border-[#7C3AED]/20 bg-[#FAF7F2]/90 px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#0F172A] shadow-2xs backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white">
+            <div className="gsap-hero-item mx-auto inline-flex flex-col items-center gap-3 rounded-2xl border border-[#7C3AED]/20 bg-[#FAF7F2]/95 px-5 py-3 text-left shadow-sm backdrop-blur-md sm:flex-row sm:gap-4 dark:border-white/15 dark:bg-white/10">
               <img
                 src="/images/srpce-logo.png"
-                alt="SRPCE Crest"
-                className="h-6 w-6 rounded-full object-contain"
+                alt="Smt. Radhikatai Pandav College of Engineering Crest"
+                className="h-12 w-12 shrink-0 rounded-xl bg-white p-1 object-contain shadow-xs sm:h-14 sm:w-14"
               />
-              <span>OFFICIAL TECH COMMUNITY · SMT. RADHIKATAI PANDAV COLLEGE OF ENGINEERING</span>
+              <div className="text-center sm:text-left">
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#7C3AED] dark:text-[#A3E635]">
+                  Official Tech Community · Innovative Titans
+                </p>
+                <p className="mt-0.5 text-sm font-black tracking-tight text-[#0F172A] sm:text-base lg:text-lg dark:text-white">
+                  Smt. Radhikatai Pandav College of Engineering
+                </p>
+              </div>
             </div>
 
             <h1 className="gsap-hero-item mt-6 text-4xl font-black tracking-tight text-[#0F172A] sm:text-6xl lg:text-[66px] lg:leading-[1.04] dark:text-white">
